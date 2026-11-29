@@ -24,7 +24,9 @@
     "content:try": "tsx --conditions=react-server scripts/try-generation.ts",
     "wordpress:verify": "tsx --conditions=react-server scripts/verify-wordpress-staging.ts",
     "plans:seed": "tsx --conditions=react-server scripts/seed-plans.ts",
-    "billing:set-plan": "tsx --conditions=react-server scripts/set-plan.ts"
+    "billing:set-plan": "tsx --conditions=react-server scripts/set-plan.ts",
+    "vercel-build": "tsx scripts/vercel-build.ts",
+    "env:check": "tsx scripts/check-env.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -70,6 +72,9 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=20.9"
+    "node": ">=22.12"
+  },
+  "overrides": {
+    "effect": "3.22.5"
   }
 }

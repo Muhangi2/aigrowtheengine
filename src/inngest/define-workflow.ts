@@ -1,4 +1,5 @@
 import "server-only";
+import { reportError } from "@/lib/monitoring";
 import { NonRetriableError, type EventType, type Logger, type StandardSchemaV1 } from "inngest";
 import { ZodError, type z } from "zod";
 import type { WorkflowType } from "@/generated/prisma/enums";
@@ -135,6 +136,12 @@ export async function recordWorkflowFailure(args: {
     { workflowRunId: envelope.workflowRunId, organizationId: envelope.organizationId, functionId, inngestRunId, error: error.message },
     "Workflow failed",
   );
+  await reportError(Object.assign(new Error(error.message || "The job failed"), { name: error.name ?? "Error" }), {
+    source: "workflow",
+    functionId,
+    workflowRunId: envelope.workflowRunId,
+    organizationId: envelope.organizationId,
+  });
   return recorded;
 }
 

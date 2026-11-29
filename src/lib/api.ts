@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import { ZodError } from "zod";
 import { AppError, isAppError } from "@/lib/errors";
-import { logger, serializeError } from "@/lib/logger";
+import { reportError } from "@/lib/monitoring";
 
 /** Standard JSON shape for API errors. */
 export type ApiErrorBody = {
@@ -17,7 +17,8 @@ export function jsonError(error: AppError) {
   const body: ApiErrorBody = {
     error: { code: error.code, message: error.message, details: error.details },
   };
-  return Response.json(body, { status: error.status });
+  const retryAfter = (error.details as { retryAfterSeconds?: number } | undefined)?.retryAfterSeconds;
+  return Response.json(body, { status: error.status, headers: retryAfter ? { "Retry-After": String(retryAfter) } : undefined });
 }
 
 /**
@@ -34,7 +35,7 @@ export function toErrorResponse(error: unknown) {
     );
   }
 
-  logger.error("Unhandled API error", { error: serializeError(error) });
+  void reportError(error, { source: "api" });
   return jsonError(new AppError("INTERNAL_ERROR", "Something went wrong"));
 }
 

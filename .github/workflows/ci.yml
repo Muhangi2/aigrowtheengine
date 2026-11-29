@@ -1,0 +1,77 @@
+# Lint, type check, test (against a real PostgreSQL) and build on every push
+# and pull request. Deployment itself is done by Vercel's Git integration;
+# make this workflow a required check on the main branch.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: aige
+          POSTGRES_PASSWORD: aige
+          POSTGRES_DB: aigrowthengine
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aige"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Tests use "<name>_test" (created and migrated by the test setup).
+      DATABASE_URL: postgresql://aige:aige@localhost:5432/aigrowthengine
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Check migrations match the schema
+        run: |
+          npx prisma migrate deploy
+          npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          # Builds need no secrets; placeholders satisfy Clerk's build-time check.
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.CI_CLERK_PUBLISHABLE_KEY || 'pk_test_Y2kuZXhhbXBsZS5jb20k' }}
+
+      # Blocks on critical advisories. Known high/moderate ones are inside
+      # Inngest's dependencies (zod 3, OpenTelemetry); see README → Production.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=critical

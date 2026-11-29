@@ -10,7 +10,7 @@ import {
   isAppError,
   type ActionResult,
 } from "@/lib/errors";
-import { logger, serializeError } from "@/lib/logger";
+import { reportError } from "@/lib/monitoring";
 import { authorize } from "./authorize";
 import { getAuthContext } from "./context";
 import type { Permission } from "./permissions";
@@ -71,7 +71,7 @@ function toActionError(error: unknown): ActionError {
       fieldErrors: toFieldErrors(error),
     };
   }
-  logger.error("Unhandled action error", { error: serializeError(error) });
+  void reportError(error, { source: "action" });
   return { code: "INTERNAL_ERROR", message: "Something went wrong" };
 }
 

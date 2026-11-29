@@ -1,4 +1,5 @@
 import "server-only";
+import { enforceRateLimit } from "@/server/security/rate-limit";
 import { z } from "zod";
 import type { PublishAction } from "@/generated/prisma/enums";
 import { getDb } from "@/lib/db";
@@ -42,6 +43,7 @@ export type PublishMode = "draft" | "publish";
 
 export async function requestPagePublish(ctx: AuthContext, pageId: string, input: unknown) {
   authorize(ctx, "content:publish");
+  await enforceRateLimit(ctx, "content.publish");
   const { versionId, mode } = publishRequestSchema.parse(input);
   if (!z.uuid().safeParse(pageId).success) throw new NotFoundError("Page");
   const db = getDb();

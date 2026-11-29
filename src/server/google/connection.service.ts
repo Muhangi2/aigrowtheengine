@@ -1,4 +1,5 @@
 import "server-only";
+import { enforceRateLimit } from "@/server/security/rate-limit";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
@@ -38,6 +39,7 @@ export const OAUTH_NONCE_COOKIE = "gsc_oauth_nonce";
 /** Step 1: returns Google's consent URL and the nonce to set as an httpOnly cookie. */
 export async function startGoogleConnect(ctx: AuthContext, websiteId: string) {
   authorize(ctx, "websites:manage");
+  await enforceRateLimit(ctx, "google.connect");
   const website = await getWebsite(ctx, websiteId);
   if (!isGoogleConfigured()) throw new ConflictError("Google Search Console isn't configured on this server yet.");
   const { token, nonce } = signState({ organizationId: ctx.organizationId, websiteId: website.id, userId: ctx.userId });
@@ -135,6 +137,7 @@ export type PropertyOption = { siteUrl: string; permissionLevel: string; matches
 /** Properties the connected Google account can read. Unverified ones are excluded. */
 export async function listSearchConsoleProperties(ctx: AuthContext, websiteId: string): Promise<PropertyOption[]> {
   authorize(ctx, "websites:manage");
+  await enforceRateLimit(ctx, "google.connect");
   const website = await getWebsite(ctx, websiteId);
   const { accessToken } = await getSearchConsoleAccessToken(ctx.organizationId, website.id);
   const sites = await listSites(accessToken);

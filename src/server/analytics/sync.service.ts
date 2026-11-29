@@ -1,4 +1,5 @@
 import "server-only";
+import { enforceRateLimit } from "@/server/security/rate-limit";
 import { getDb } from "@/lib/db";
 import { ConflictError } from "@/lib/errors";
 import { chunkRange, syncRange } from "@/lib/analytics/dates";
@@ -37,6 +38,7 @@ const MAX_PAGE_REQUESTS_PER_CHUNK = 4;
 
 export async function requestSearchConsoleSync(ctx: AuthContext, websiteId: string) {
   authorize(ctx, "websites:manage");
+  await enforceRateLimit(ctx, "google.connect");
   const website = await getWebsite(ctx, websiteId);
   return enqueueSync({ kind: "user", ctx }, ctx.organizationId, website.id, { manual: true });
 }

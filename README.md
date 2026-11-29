@@ -79,6 +79,8 @@ When you add a variable, update the Zod schema and `.env.example` together. Neve
 | `npm run inngest:dev` | Start the Inngest dev server (background jobs) on port 8288 |
 | `npm run content:try` | Generate one sample page with the real AI provider (no database writes) |
 | `npm run workflows:verify` | End-to-end check of the job system (needs the app and the Inngest dev server running) |
+| `npm run env:check -- <file>` | Check an environment file (e.g. from `vercel env pull`) against the production requirements |
+| `npm run vercel-build` | Vercel's build command: config check, migrations and plan seeding (production), then `next build` |
 | `npm run plans:seed` | Create the default plans in the database (`--overwrite`, `--price <plan>=<priceId>`) |
 | `npm run billing:set-plan -- <orgId> <plan> [status] [days]` | Set an organisation's plan by hand (manual billing) |
 | `npm run db:up`      | Start the local Postgres container and wait until it's healthy |
@@ -577,11 +579,15 @@ Other decisions:
 - Every table is truncated before each test. Factories in `tests/helpers/factories.ts` build test data.
 - Clerk is replaced by an in-memory fake (`tests/helpers/identity.ts`), so tests can sign in as any role, sign out, or point at another organisation without network calls. Everything after the Clerk adapter (context resolution, guards, services, routes, actions) runs for real.
 - `server-only` is stubbed in tests so server modules can be imported.
+- External services (OpenAI, WordPress, Google, Stripe, Inngest) are replaced by fakes or the official test engines; the scripts `wordpress:verify` and `workflows:verify` exercise real WordPress and Inngest dev servers.
+
+**CI** (`.github/workflows/ci.yml`) runs on every push and pull request: `npm ci`, lint, type check, a migration drift check (`prisma migrate diff --exit-code`), the full test suite against PostgreSQL 17, a production build without secrets, and `npm audit` (blocking on critical advisories).
 
 ## Error handling
 
 - **API routes:** wrap handlers in `withErrorHandling` (`src/lib/api.ts`). Throw an `AppError` (or `NotFoundError` / `ValidationError`) for expected failures and it becomes a JSON response with the matching status: `{ "error": { "code", "message", "details?" } }`. A `ZodError` becomes a 422. Anything else is logged and returned as a generic 500, so internals never leak.
 - **Server Actions:** return an `ActionResult` instead of throwing for expected failures, and show the message with `useActionState`.
+- **Unexpected errors** anywhere (rendering, Route Handlers, Server Actions via Next's `onRequestError` in `src/instrumentation.ts`; the API and action wrappers; workflows that fail for good) go through `reportError` in `src/lib/monitoring.ts`. See [Monitoring](#monitoring-and-error-reporting).
 - **UI:** `error.tsx` boundaries at the root and dashboard level show a retry screen with the server error ID; `global-error.tsx` catches failures in the root layout; `not-found.tsx` handles 404s.
 
 ## Health check
@@ -593,9 +599,14 @@ Other decisions:
   "status": "ok",
   "timestamp": "2026-11-28T21:36:02.065Z",
   "uptimeSeconds": 42,
-  "checks": { "database": { "status": "ok", "latencyMs": 3 } }
+  "checks": {
+    "database": { "status": "ok", "latencyMs": 3 },
+    "config": { "status": "ok", "latencyMs": 0 }
+  }
 }
 ```
+
+In production, `config` reports how many configuration errors or warnings exist (counts only; the details are in the start-up logs).
 
 It returns **200** when every check passes and **503** otherwise, so it can be used directly by uptime monitors. The dashboard's System status card shows the same data.
 
@@ -603,6 +614,109 @@ It returns **200** when every check passes and **503** otherwise, so it can be u
 
 This project uses **Cache Components** (`cacheComponents: true`). Anything that reads the database or request data must sit inside a `<Suspense>` boundary, or call `connection()`, so it runs at request time. See `SystemStatus` on the dashboard for the pattern. Next.js 16 differs from older versions in places (for example, error boundaries receive `retry` rather than `reset`); the docs that match the installed version are in `node_modules/next/dist/docs/`.
 
-## Deployment
+## Production deployment
 
-Built for Vercel. Set `DATABASE_URL` (and `NEXT_PUBLIC_APP_URL`) in the project settings and use a hosted PostgreSQL database such as Neon. `npm install` generates the Prisma client through `postinstall`. Run `npm run db:deploy` against the production database as part of your release process, then `npm run plans:seed` once.
+**Architecture:** one Next.js app on Vercel (UI, API, webhooks and the Inngest endpoint), managed PostgreSQL, and Inngest Cloud to run background workflows. Clerk, OpenAI, Google and Stripe are SaaS APIs. Nothing else to host.
+
+```
+Browser ─► Vercel (Next.js) ─► PostgreSQL (Neon or other managed Postgres)
+              ▲   │
+   Inngest ───┘   └─► Clerk · OpenAI · WordPress sites · Google · Stripe
+ (calls /api/inngest to run workflow steps; cron for Search Console sync)
+```
+
+### 1. Database (managed PostgreSQL)
+
+1. Create a PostgreSQL 16+ database (Neon recommended, it has a Vercel integration) in the **same region** as your Vercel functions (Vercel → Settings → Functions → Region).
+2. Set `DATABASE_URL` to the **pooled** connection string (Neon: the `-pooler` host) with `?sslmode=require`; the app uses it at runtime.
+3. Set `DIRECT_DATABASE_URL` to the **direct** connection string; Prisma migrations use it (poolers don't support them).
+4. Turn on automatic backups / point-in-time restore in the provider.
+
+### 2. Migrations
+
+- Production deployments apply pending migrations automatically: `vercel.json` sets the build command to `npm run vercel-build`, which (production only) checks the configuration, runs `prisma migrate deploy`, creates any missing default plans and then builds. A failed migration fails the deployment and the previous version keeps serving.
+- Preview deployments don't migrate unless `MIGRATE_ON_BUILD=true` is set for the Preview environment, which you should only do when previews have **their own database** (e.g. Neon branch per preview). Never give previews the production database.
+- Migrations run *before* the new code receives traffic, so write them backwards compatible: add columns/tables first, start using them, and drop old ones in a later deployment. Destructive changes (dropping or renaming columns, enum values) need that two-step approach.
+- Manual alternative: `DIRECT_DATABASE_URL=… npx prisma migrate deploy` from a trusted machine, then `npm run plans:seed`. Check status with `npx prisma migrate status`.
+- Never run `prisma migrate dev` or `db:reset` against production.
+
+### 3. Vercel project
+
+1. Import the Git repository in Vercel (framework: Next.js; the build command comes from `vercel.json`). Node 22.12+ (`engines`).
+2. Add the environment variables below for **Production** (and Preview, with separate values).
+3. Check them before the first deploy: `vercel env pull .env.production.local --environment=production && npm run env:check -- .env.production.local` (prints names and problems, never values). The production build runs the same check and stops on errors.
+4. Use Fluid compute (default for new projects). The Inngest route allows 300-second invocations (`maxDuration`), which needs a plan that permits it; on a lower limit, reduce `maxDuration` in `src/app/api/inngest/route.ts` and `checkpointing.maxRuntime` in `src/inngest/client.ts` together.
+5. In GitHub, make the **CI** workflow a required status check on `main`, so only code that passes lint, types, tests and build is merged and deployed.
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `DATABASE_URL`, `DIRECT_DATABASE_URL` | Yes | Pooled and direct URLs, `sslmode=require` |
+| `NEXT_PUBLIC_APP_URL` | Yes | Public `https://` URL (OAuth redirects, billing return URLs) |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Yes | From the Clerk **production** instance |
+| `CLERK_WEBHOOK_SIGNING_SECRET` | Yes | Endpoint `<app>/api/webhooks/clerk` (user, organization, organizationMembership events) |
+| `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` | Yes | Set automatically by the Inngest Vercel integration. **Don't** set `INNGEST_DEV` |
+| `CREDENTIALS_ENCRYPTION_KEY` (+ `_VERSION`) | Yes | `openssl rand -base64 32`; store a copy in your password manager, losing it means reconnecting every integration |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | For generation | Use a project key with a monthly spend limit set at OpenAI |
+| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | For Search Console | Redirect URI `<app>/api/integrations/google/callback`; the consent screen must be published (verification for the `webmasters.readonly` scope) |
+| `BILLING_PROVIDER` and Stripe keys | No | `manual` by default; see [Usage & billing](#usage--billing) |
+| `ERROR_ALERT_WEBHOOK_URL` | No | Slack-compatible alert per unexpected error |
+| `REQUIRE_HUMAN_APPROVAL` | No | Keep `true` |
+
+### 4. Background workflows (Inngest)
+
+1. Install the **Inngest Vercel integration** (or create an Inngest app and set the two keys yourself).
+2. After each deployment the integration syncs the app automatically. Without it, sync manually in the Inngest dashboard with the URL `https://<app>/api/inngest`. The dashboard should list six functions: page generation, page publishing, Search Console sync, the daily Search Console sync (cron 06:00 UTC), workflow maintenance (cron every 15 minutes, fails runs stuck past their timeout) and the system test.
+3. Requests to `/api/inngest` are signature-verified with `INNGEST_SIGNING_KEY` (the Clerk proxy skips this path). For key rotation, Inngest supports `INNGEST_SIGNING_KEY_FALLBACK`.
+4. After the first deploy, trigger a page generation from the app and follow the run in the Inngest dashboard and on the Activity page.
+
+Workflow reliability is built in: retries with backoff for transient errors, permanent errors fail fast, idempotency per workflow run, per-organisation concurrency limits, timeouts, and a failure handler that marks the run and page as failed (see [Background jobs](#background-jobs-inngest)).
+
+### 5. Webhooks and OAuth redirects to register
+
+| Service | URL |
+| --- | --- |
+| Clerk webhook | `https://<app>/api/webhooks/clerk` |
+| Google OAuth redirect | `https://<app>/api/integrations/google/callback` |
+| Stripe webhook (if enabled) | `https://<app>/api/webhooks/billing` |
+| Inngest | `https://<app>/api/inngest` |
+
+### 6. Monitoring and error reporting
+
+- **Logs:** production logs are one JSON object per line (`level`, `message`, `time` and context), visible in Vercel → Logs. Add a Vercel Log Drain to keep them longer or send them to a log service.
+- **Errors:** every unexpected error is logged once by `reportError` with `level:"error"`, a `source` (`request`, `api`, `action`, `workflow`) and a `fingerprint` that groups repeats. Set `ERROR_ALERT_WEBHOOK_URL` (e.g. a Slack incoming webhook) to be alerted; alerts contain no request data or secrets. To adopt Sentry or similar later, change only `src/lib/monitoring.ts`.
+- **Uptime:** point an uptime monitor at `GET /api/health` (200 healthy, 503 if the database is unreachable or configuration has errors).
+- **Workflows:** the Inngest dashboard shows runs, failures and retries (enable its failure alerts); the app's Activity page shows the same per organisation.
+- **Start-up:** configuration problems are logged when a server instance starts.
+
+### 7. Security notes
+
+- Security headers (HSTS, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`) are set in `next.config.ts`. A Content-Security-Policy is not set yet; it needs tuning for Clerk's scripts and frames.
+- Rate limits for costly or sensitive operations are in `src/config/rate-limits.ts` (PostgreSQL-backed, see [Rate limiting](#rate-limiting)). Add Vercel Firewall rules for edge-level protection if you see abusive traffic.
+- `WORDPRESS_ALLOW_PRIVATE_HOSTS` is ignored when `NODE_ENV=production`.
+- Known dependency advisories (Nov 2026): Inngest's own dependencies include zod 3 (a memory-exhaustion advisory fixed only in zod 4) and an OpenTelemetry chain with moderate glob/minimatch advisories. They can't be fixed without an Inngest release; requests to `/api/inngest` are signature-verified. Re-check with `npm audit --omit=dev` and upgrade Inngest when a fix ships. `effect` (Prisma CLI) is pinned to a patched 3.x through `overrides`.
+
+### 8. First deployment checklist
+
+1. Database created, backups on, `DATABASE_URL` + `DIRECT_DATABASE_URL` set.
+2. Clerk production instance: domain, keys, webhook, organisations enabled.
+3. Inngest integration installed; keys present; app synced after deploy.
+4. `CREDENTIALS_ENCRYPTION_KEY` generated and backed up.
+5. `npm run env:check -- .env.production.local` passes.
+6. Deploy; check `GET /api/health` is 200 and the Inngest dashboard lists the functions.
+7. Sign up, create an organisation, then walk the core flow: client workspace → website → keyword/opportunity → generate → review → approve → publish to a WordPress **staging** site.
+8. Set up the uptime monitor, alerts webhook and Inngest failure alerts.
+
+## Rate limiting
+
+Fixed-window limits stored in PostgreSQL (`rate_limit_buckets`, one atomic upsert per check), so they hold across serverless instances without Redis. Configured in `src/config/rate-limits.ts` and enforced in the services, right after the permission check:
+
+| Operation | Limit |
+| --- | --- |
+| Page generation requests | 30 per user per 10 min |
+| Publishing / draft syncs | 60 per organisation per 10 min |
+| WordPress connect / verify | 10 per organisation per 10 min |
+| Google connect, property list, manual sync | 20 per organisation per 10 min |
+| Keyword CSV imports | 20 per user per 10 min |
+| Checkout / billing portal | 10 per organisation per 10 min |
+
+Exceeding one gives `RATE_LIMITED` (429) with a `Retry-After` header on API responses. Plan quotas (billing) limit total usage; these limit bursts.

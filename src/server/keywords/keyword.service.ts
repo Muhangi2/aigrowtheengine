@@ -1,4 +1,5 @@
 import "server-only";
+import { enforceRateLimit } from "@/server/security/rate-limit";
 import { Prisma } from "@/generated/prisma/client";
 import type { SearchIntent } from "@/generated/prisma/enums";
 import { getDb } from "@/lib/db";
@@ -78,6 +79,7 @@ export type ImportSummary = { created: number; updated: number; unchanged: numbe
  */
 export async function importKeywords(ctx: AuthContext, websiteId: string, input: unknown): Promise<ImportSummary> {
   authorize(ctx, "content:create");
+  await enforceRateLimit(ctx, "keywords.import");
   const website = await getWebsite(ctx, websiteId);
   const { rows, updateExisting } = keywordImportSchema.parse(input);
   const db = getDb();

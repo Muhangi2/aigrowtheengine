@@ -46,7 +46,8 @@ export async function assertPublicUrl(rawUrl: string, resolve: Lookup = defaultL
   } catch {
     throw new AppError("VALIDATION_ERROR", "That isn't a valid URL");
   }
-  const allowPrivate = process.env.WORDPRESS_ALLOW_PRIVATE_HOSTS === "true";
+  // Development only: ignored in production even if set by mistake (it would allow SSRF).
+  const allowPrivate = process.env.WORDPRESS_ALLOW_PRIVATE_HOSTS === "true" && process.env.NODE_ENV !== "production";
   if (url.protocol !== "https:" && !(allowPrivate && url.protocol === "http:")) {
     throw new AppError("VALIDATION_ERROR", "The WordPress site must use https");
   }

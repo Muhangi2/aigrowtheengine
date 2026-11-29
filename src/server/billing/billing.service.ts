@@ -1,4 +1,5 @@
 import "server-only";
+import { enforceRateLimit } from "@/server/security/rate-limit";
 import { getDb } from "@/lib/db";
 import { getServerEnv } from "@/lib/env";
 import { usagePeriod } from "@/lib/billing/rules";
@@ -52,6 +53,7 @@ export async function getBillingOverview(ctx: AuthContext, now = new Date()) {
 
 export async function startCheckout(ctx: AuthContext, planKey: string) {
   authorize(ctx, "billing:manage");
+  await enforceRateLimit(ctx, "billing.session");
   const provider = getBillingProvider();
   if (!provider.onlinePayments) {
     throw new AppError("SERVICE_UNAVAILABLE", "Online payment isn't available yet. Contact us to change your plan.");
@@ -79,6 +81,7 @@ export async function startCheckout(ctx: AuthContext, planKey: string) {
 
 export async function openBillingPortal(ctx: AuthContext) {
   authorize(ctx, "billing:manage");
+  await enforceRateLimit(ctx, "billing.session");
   const provider = getBillingProvider();
   const sub = await getSubscription(ctx.organizationId);
   if (!provider.onlinePayments || sub.provider !== provider.id || !sub.providerCustomerId) {

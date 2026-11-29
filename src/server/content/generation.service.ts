@@ -1,4 +1,5 @@
 import "server-only";
+import { enforceRateLimit } from "@/server/security/rate-limit";
 import { getDb } from "@/lib/db";
 import { AppError, ConflictError } from "@/lib/errors";
 import { pageGenerationRequested } from "@/inngest/events";
@@ -19,6 +20,7 @@ import { GENERATABLE_STATUSES } from "./generation-context";
  */
 export async function requestPageGeneration(ctx: AuthContext, opportunityId: string) {
   authorize(ctx, "content:generate");
+  await enforceRateLimit(ctx, "content.generate");
   const opportunity = await getOpportunity(ctx, opportunityId);
 
   if (!(GENERATABLE_STATUSES as readonly string[]).includes(opportunity.status)) {

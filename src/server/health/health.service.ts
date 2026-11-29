@@ -1,6 +1,7 @@
 import "server-only";
 import { getDb } from "@/lib/db";
 import { logger, serializeError } from "@/lib/logger";
+import { checkProductionConfig, summarizeIssues } from "@/lib/production-config";
 
 export type CheckStatus = "ok" | "error";
 
@@ -16,6 +17,7 @@ export type HealthReport = {
   uptimeSeconds: number;
   checks: {
     database: HealthCheck;
+    config: HealthCheck;
   };
 };
 
@@ -41,10 +43,22 @@ async function checkDatabase(): Promise<HealthCheck> {
   }
 }
 
+/**
+ * Production configuration (see src/lib/production-config.ts). Publicly
+ * reports counts only; the details are in the start-up logs and
+ * `npm run env:check`.
+ */
+function checkConfig(env: Record<string, string | undefined> = process.env): HealthCheck {
+  if (env.NODE_ENV !== "production") return { status: "ok", latencyMs: 0, message: "Checked in production only" };
+  const { errors, warnings } = summarizeIssues(checkProductionConfig(env));
+  if (errors > 0) return { status: "error", latencyMs: 0, message: `${errors} configuration error(s), ${warnings} warning(s); see logs` };
+  return { status: "ok", latencyMs: 0, ...(warnings ? { message: `${warnings} configuration warning(s); see logs` } : {}) };
+}
+
 /** Runs all dependency checks. Overall status is "error" if any check fails. */
 export async function getHealthReport(): Promise<HealthReport> {
   const database = await checkDatabase();
-  const checks = { database };
+  const checks = { database, config: checkConfig() };
   const status: CheckStatus = Object.values(checks).every((c) => c.status === "ok")
     ? "ok"
     : "error";

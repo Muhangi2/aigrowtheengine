@@ -1040,3 +1040,19 @@ model BillingEvent {
   @@index([organizationId])
   @@map("billing_events")
 }
+
+// -----------------------------------------------------------------------------
+// Rate limiting
+// -----------------------------------------------------------------------------
+
+/// Fixed-window counters for application rate limits (src/server/security/rate-limit.ts).
+/// Short-lived rows; old windows are deleted opportunistically.
+model RateLimitBucket {
+  key         String
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+  @@map("rate_limit_buckets")
+}

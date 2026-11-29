@@ -32,7 +32,7 @@ export default async function globalSetup(project: TestProject) {
   }
 
   execFileSync("npx", ["prisma", "migrate", "deploy"], {
-    env: { ...process.env, DATABASE_URL: testUrl.toString() },
+    env: { ...process.env, DATABASE_URL: testUrl.toString(), DIRECT_DATABASE_URL: testUrl.toString() },
     stdio: "pipe",
   });
 }

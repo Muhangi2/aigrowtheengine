@@ -1,4 +1,5 @@
 import "server-only";
+import { enforceRateLimit } from "@/server/security/rate-limit";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { AppError, ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
@@ -129,6 +130,7 @@ function describe(error: WordPressError): string {
 
 export async function connectWordPress(ctx: AuthContext, websiteId: string, input: unknown) {
   authorize(ctx, "websites:manage");
+  await enforceRateLimit(ctx, "wordpress.connect");
   const website = await getWebsite(ctx, websiteId);
   const data = wordpressConnectSchema.parse(input);
 
@@ -168,6 +170,7 @@ export async function connectWordPress(ctx: AuthContext, websiteId: string, inpu
 /** Re-checks a stored connection and records the result. */
 export async function verifyWordPressConnection(ctx: AuthContext, websiteId: string) {
   authorize(ctx, "websites:manage");
+  await enforceRateLimit(ctx, "wordpress.connect");
   const website = await getWebsite(ctx, websiteId);
   const stored = await loadStoredCredential(ctx.organizationId, website.id);
   const result = await verifyWordPressCredentials({ ...stored.secret, siteUrl: stored.config.siteUrl, postType: stored.config.postType, websiteDomain: website.domain });
