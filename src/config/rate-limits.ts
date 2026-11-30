@@ -15,6 +15,8 @@ export const RATE_LIMITS = {
   "wordpress.connect": { limit: 10, windowSeconds: 60 * 10, per: "organization" },
   /** Starting Google sign-in, listing properties, manual syncs. */
   "google.connect": { limit: 20, windowSeconds: 60 * 10, per: "organization" },
+  /** On-demand URL inspections (each uses Search Console's daily per-property quota). */
+  "google.inspect": { limit: 30, windowSeconds: 60 * 10, per: "organization" },
   /** Keyword CSV imports. */
   "keywords.import": { limit: 20, windowSeconds: 60 * 10, per: "user" },
   /** Opening checkout or the billing portal. */

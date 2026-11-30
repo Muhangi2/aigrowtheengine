@@ -102,7 +102,7 @@ export function findPagesToImprove(pages: PageMetrics[], published: PublishedPag
       title: page.title,
       finding: "Published at least two weeks ago, but Search Console reports no impressions for it yet.",
       suggestion:
-        "Search performance data can't show indexing status. Check the page with URL Inspection in Search Console, and make sure it's linked from other pages and included in the sitemap.",
+        "Search performance data can't show indexing status. See the page's Indexing card (checked daily with URL Inspection), and make sure it's linked from other pages and included in the sitemap.",
     });
   }
   return found;

@@ -188,6 +188,8 @@ enum WorkflowType {
   CONTENT_REFRESH
   PAGE_PUBLISH
   PERFORMANCE_SYNC
+  /// Checks published pages with Search Console's URL Inspection API.
+  INDEX_INSPECTION
   /// Exercises the job system end to end; does no real work.
   SYSTEM_TEST
 }
@@ -222,6 +224,20 @@ enum PublishStatus {
 
 enum MetricsSource {
   SEARCH_CONSOLE
+}
+
+/// Whether Google has a page in its index, from the URL Inspection API.
+enum IndexState {
+  /// On Google (verdict PASS).
+  INDEXED
+  /// On Google, with issues (verdict PARTIAL).
+  INDEXED_WITH_ISSUES
+  /// Not on Google, without an error: unknown, discovered or crawled but not indexed (verdict NEUTRAL).
+  NOT_INDEXED
+  /// Not on Google because of an error: noindex, robots.txt, 404, server error… (verdict FAIL).
+  BLOCKED
+  /// The inspection itself failed, or Google gave no verdict.
+  UNKNOWN
 }
 
 enum UsageMeter {
@@ -296,6 +312,7 @@ model Organization {
   workflowRuns           WorkflowRun[]
   publishRecords         PublishRecord[]
   performanceSnapshots   PerformanceSnapshot[]
+  indexInspections       IndexInspection[]
   usageEntries           UsageLedger[]
   auditEvents            AuditEvent[]
 
@@ -393,6 +410,7 @@ model Website {
   workflowRuns         WorkflowRun[]
   publishRecords       PublishRecord[]
   performanceSnapshots PerformanceSnapshot[]
+  indexInspections     IndexInspection[]
 
   /// The same domain can't be added twice within one agency.
   @@unique([organizationId, domain])
@@ -639,10 +657,13 @@ model Page {
   scheduledAt         DateTime? @map("scheduled_at") @db.Timestamptz(3)
   publishedAt         DateTime? @map("published_at") @db.Timestamptz(3)
 
+  /// Latest index state from Search Console URL Inspection, and when it was checked.
+  indexState     IndexState? @map("index_state")
+  indexCheckedAt DateTime?   @map("index_checked_at") @db.Timestamptz(3)
   /// Canonical URL override, when this page should point search engines at
   /// another URL (e.g. a near-duplicate of an original). NULL means the page
   /// is its own canonical. Always on the website's domain.
-  canonicalUrl        String?   @map("canonical_url")
+  canonicalUrl   String?     @map("canonical_url")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -663,6 +684,7 @@ model Page {
   workflowRuns         WorkflowRun[]
   publishRecords       PublishRecord[]
   performanceSnapshots PerformanceSnapshot[]
+  indexInspections     IndexInspection[]
 
   /// A remote post maps to at most one page per site.
   @@unique([websiteId, externalId])
@@ -676,6 +698,8 @@ model Page {
   @@index([websiteId, slug])
   @@index([keywordId])
   @@index([templateId])
+  /// Which live pages to inspect next (never checked first, then oldest).
+  @@index([websiteId, indexCheckedAt])
   @@map("pages")
 }
 
@@ -862,6 +886,50 @@ model PerformanceSnapshot {
   @@index([pageId, date])
   @@index([keywordId, date])
   @@map("performance_snapshots")
+}
+
+/// One URL Inspection result for a published page: append-only history, so
+/// a page dropping out of the index (or Google switching canonicals) shows up.
+model IndexInspection {
+  id                String     @id @default(uuid(7)) @db.Uuid
+  organizationId    String     @map("organization_id") @db.Uuid
+  websiteId         String     @map("website_id") @db.Uuid
+  pageId            String     @map("page_id") @db.Uuid
+  workflowRunId     String?    @map("workflow_run_id") @db.Uuid
+  /// The URL inspected and the Search Console property it was inspected in.
+  url               String
+  propertyUrl       String     @map("property_url")
+  state             IndexState
+  /// Raw fields from Google, kept as strings so new values don't break us.
+  verdict           String?
+  coverageState     String?    @map("coverage_state")
+  indexingState     String?    @map("indexing_state")
+  robotsTxtState    String?    @map("robots_txt_state")
+  pageFetchState    String?    @map("page_fetch_state")
+  crawledAs         String?    @map("crawled_as")
+  lastCrawlTime     DateTime?  @map("last_crawl_time") @db.Timestamptz(3)
+  googleCanonical   String?    @map("google_canonical")
+  userCanonical     String?    @map("user_canonical")
+  /// The canonical we expected Google to see (ours or the page's override).
+  expectedCanonical String?    @map("expected_canonical")
+  sitemaps          String[]   @default([])
+  referringUrls     String[]   @default([]) @map("referring_urls")
+  /// Link to this inspection in Search Console.
+  inspectionLink    String?    @map("inspection_link")
+  /// Why the inspection failed, when state is UNKNOWN because of an error.
+  error             String?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  website      Website      @relation(fields: [organizationId, websiteId], references: [organizationId, id], onDelete: Cascade)
+  page         Page         @relation(fields: [organizationId, pageId], references: [organizationId, id], onDelete: Cascade)
+
+  /// A page's history, newest first.
+  @@index([pageId, createdAt(sort: Desc)])
+  @@index([websiteId, createdAt(sort: Desc)])
+  @@index([organizationId])
+  @@map("index_inspections")
 }
 
 // -----------------------------------------------------------------------------

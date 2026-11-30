@@ -31,6 +31,8 @@ import { VersionHistory } from "./_components/version-history";
 import { EntitiesCard } from "@/components/seo/entities-card";
 import { getCanonicalOverview } from "@/server/seo/canonical.service";
 import { CanonicalCard } from "./_components/canonical-card";
+import { IndexingCard } from "./_components/indexing-card";
+import { getPageIndexing } from "@/server/indexing/indexing.service";
 import { loadPageSeoContext, pageStructuredData } from "@/server/seo/page-seo-context";
 
 export const metadata: Metadata = { title: "Page" };
@@ -53,6 +55,7 @@ export default async function PageView({ params, searchParams }: PageProps<"/das
   const seo = version ? await loadPageSeoContext(ctx.organizationId, version.id) : null;
   const structuredData = seo ? pageStructuredData(seo) : [];
   const canonical = version ? await getCanonicalOverview(ctx, page.id) : null;
+  const indexing = page.publishedUrl ? await getPageIndexing(ctx, page.id) : null;
   const links = version ? await getPageLinks(ctx, page.id) : null;
   const performance = page.publishedUrl && can(ctx, "analytics:view") ? await getPagePerformance(ctx, page.id) : null;
   type RawLink = NonNullable<typeof links>["applied"][number] & { linkable?: boolean };
@@ -237,6 +240,8 @@ export default async function PageView({ params, searchParams }: PageProps<"/das
             )}
 
             {canonical && isCurrent && <CanonicalCard {...canonical} canEdit={can(ctx, "content:edit")} />}
+
+            {indexing && <IndexingCard pageId={page.id} {...indexing} canEdit={can(ctx, "content:edit")} />}
 
             {performance && <SearchPerformanceCard data={performance} />}
 

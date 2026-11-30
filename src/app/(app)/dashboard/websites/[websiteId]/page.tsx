@@ -18,6 +18,9 @@ import { WordPressCard } from "./_components/wordpress-card";
 import { Suspense } from "react";
 import { getSearchConsoleConnection } from "@/server/google/connection.service";
 import { SearchConsoleCard } from "./_components/search-console-card";
+import { IndexingSummaryCard } from "./_components/indexing-summary-card";
+import { getWebsiteIndexing } from "@/server/indexing/indexing.service";
+import { isTerminalStatus } from "@/lib/workflows/labels";
 import { WebsiteStatusSelect } from "./_components/website-status-select";
 
 export const metadata: Metadata = { title: "Website" };
@@ -28,10 +31,11 @@ export default async function WebsiteDetailsPage({ params }: PageProps<"/dashboa
   const { websiteId } = await params;
   const ctx = await requirePageAuth();
   const website = await orNotFound(getWebsite(ctx, websiteId));
-  const [seo, wordpress, searchConsole] = await Promise.all([
+  const [seo, wordpress, searchConsole, indexing] = await Promise.all([
     getWebsiteSeoSummary(ctx, website.id),
     getWordPressConnection(ctx, website.id),
     getSearchConsoleConnection(ctx, website.id),
+    getWebsiteIndexing(ctx, website.id),
   ]);
   const canCreate = can(ctx, "content:create");
 
@@ -111,6 +115,17 @@ export default async function WebsiteDetailsPage({ params }: PageProps<"/dashboa
       <Suspense fallback={null}>
         <SearchConsoleCard websiteId={website.id} connection={searchConsole} canManage={can(ctx, "websites:manage")} />
       </Suspense>
+
+      <IndexingSummaryCard
+        websiteId={website.id}
+        livePages={indexing.livePages}
+        counts={indexing.counts}
+        problems={indexing.problems}
+        lastCheckedAt={indexing.lastCheckedAt}
+        activeRunId={indexing.latestRun && !isTerminalStatus(indexing.latestRun.status) ? indexing.latestRun.id : null}
+        canManage={can(ctx, "websites:manage")}
+        available={searchConsole.connected && searchConsole.status === "ACTIVE" && Boolean(searchConsole.propertyUrl)}
+      />
 
       <Card>
         <CardHeader>

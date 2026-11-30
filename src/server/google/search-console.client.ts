@@ -9,6 +9,9 @@ import { googleTransport } from "./transport";
  * number of queries per minute per site and per user, and a daily limit per
  * project. We keep requests few and large (up to 25,000 rows each), cap the
  * rows per sync, and treat 429 as "retry later" with backoff.
+ *
+ * URL Inspection (searchconsole v1) is limited per property to about 2,000
+ * inspections a day and 600 a minute; callers cap how many they run.
  */
 
 const API = "https://www.googleapis.com/webmasters/v3";
@@ -28,8 +31,9 @@ export type AnalyticsQuery = {
 
 async function call<T>(accessToken: string, method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
   let response: Response;
+  const url = path.startsWith("https://") ? path : `${API}${path}`;
   try {
-    response = await googleTransport.fetch(`${API}${path}`, {
+    response = await googleTransport.fetch(url, {
       method,
       headers: { Authorization: `Bearer ${accessToken}`, ...(body ? { "Content-Type": "application/json" } : {}) },
       body: body ? JSON.stringify(body) : undefined,
@@ -75,4 +79,38 @@ export async function querySearchAnalytics(accessToken: string, siteUrl: string,
     startRow: query.startRow ?? 0,
   });
   return result.rows ?? [];
+}
+
+// --- URL Inspection ---------------------------------------------------------------------
+
+const INSPECT_URL = "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect";
+
+/** The part of Google's inspection result we use. Every field is optional: Google omits unknowns. */
+export type IndexStatusResult = {
+  verdict?: "VERDICT_UNSPECIFIED" | "PASS" | "PARTIAL" | "FAIL" | "NEUTRAL" | string;
+  coverageState?: string;
+  robotsTxtState?: string;
+  indexingState?: string;
+  lastCrawlTime?: string;
+  pageFetchState?: string;
+  googleCanonical?: string;
+  userCanonical?: string;
+  sitemap?: string[];
+  referringUrls?: string[];
+  crawledAs?: string;
+};
+
+export type UrlInspection = { indexStatusResult: IndexStatusResult; inspectionResultLink: string | null };
+
+/** Inspects one URL. The URL must belong to the property. */
+export async function inspectUrl(accessToken: string, propertyUrl: string, url: string, languageCode = "en"): Promise<UrlInspection> {
+  const result = await call<{ inspectionResult?: { inspectionResultLink?: string; indexStatusResult?: IndexStatusResult } }>(accessToken, "POST", INSPECT_URL, {
+    inspectionUrl: url,
+    siteUrl: propertyUrl,
+    languageCode,
+  });
+  return {
+    indexStatusResult: result.inspectionResult?.indexStatusResult ?? {},
+    inspectionResultLink: result.inspectionResult?.inspectionResultLink ?? null,
+  };
 }

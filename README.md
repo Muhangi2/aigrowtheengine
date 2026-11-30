@@ -351,10 +351,10 @@ Every page version gets a **deterministic quality report**: code-based checks in
 | Meta description | Empty, under 70 or over 180 characters | Outside 120–160; repeats the title |
 | URL slug | Invalid format or over 75 characters | Long, repeated words, no keyword |
 | Heading structure | Headings inside section text; first section is H3 | Duplicate headings, under two H2s, keyword not in H1 |
-| Canonical URL | Invalid, wrong domain, query string, or another page on the site has the same URL | http instead of https |
-| JSON-LD | Missing `@context`, `@type` or required properties; FAQ markup that doesn't match the visible FAQs | FAQs without FAQPage markup |
+| Canonical URL | Invalid, wrong domain, query string, or another page on the site has the same URL; an override that points off-site, loops back or chains through another page | http instead of https; an override to a URL we don't know exists |
+| JSON-LD | Missing `@context`, `@type` or required properties; empty values; page/item/`@id` URLs off the site; breadcrumb positions out of order; FAQ markup that doesn't match the visible FAQs | FAQs without FAQPage markup; types that can't get rich results as they stand (LocalBusiness without address, Product without offers…); duplicate blocks |
 | Business information | `[ADD: …]` placeholders; location missing from title and H1 (local pages); alternatives not covered (comparisons) | Business name absent; location rarely mentioned |
-| Duplicate content | 75%+ overlap (5-word shingles) with another page on the same website, or an identical title | 45%+ overlap, the same meta description, repeated paragraphs |
+| Duplicate content | 75%+ overlap (5-word shingles) with another page on the same website, or an identical title | 45%+ overlap, the same meta description, repeated paragraphs. Pages consolidated by a canonical (either direction) don't count as duplicates. |
 | Internal links | Links to other domains or to the page itself | Unknown targets, generic or unrelated anchor text, no links |
 | Unsupported claims | Prices, percentages, phone numbers, emails, founding years, experience, customer counts or ratings not in the approved facts (also inside JSON-LD) | Credentials, guarantees, availability or superlatives that the facts don't back |
 | Research references | "Studies show…"-style claims with no sources; invalid source URLs | Comparison pages without sources |
@@ -440,6 +440,14 @@ The **Internal links** card on each page finds related pages on the same website
 
 **Applying** the chosen suggestions creates a new page version through the editor (so it needs approval again before publishing), re-finding each anchor in the current text, and is recorded in the audit log. It's refused against an outdated version or an unpublished target. Viewers can review; editors and above can refresh, apply and reject.
 
+## Entities, structured data and canonical URLs
+
+**Entities** (`src/lib/entities/extract.ts`) are extracted in code, with no AI: the template inputs (service, location, subject, alternatives, use case, persona), the website's services, locations and business name where the page mentions them, the primary keyword, and capitalised names the page repeats mid-sentence. Each has a type, a role (main subject, covered, mentioned) and a mention count. The page view lists them.
+
+**Structured data** (`src/lib/schema/`) is built from the page, the business profile and the entities, so it always matches the visible content: Organization, WebSite, WebPage (with `about` and `mentions`), BreadcrumbList, Service (service pages: provider, `areaServed`, audience) and FAQPage, linked by `@id`. AI-written JSON-LD is kept only for other types (LocalBusiness, Product, Article) and validated like the rest. Nothing is invented: properties without a source are left out. Quality checks, the page view and WordPress publishing all use the same built markup.
+
+**Canonical URLs** (`src/lib/seo/canonical.ts`, `src/server/seo/canonical.service.ts`): every page is its own canonical unless an editor points it at another URL on the same site, typically the original of a near-duplicate (the page view lists similar pages with **Use as canonical**). Overrides must stay on the website's domain, can't have a query string, and can't form loops or chains. Publishing writes the override to the Yoast SEO or Rank Math canonical field (empty clears it). If the WordPress connection has no canonical field, a page with an override can't be published, rather than going live with the wrong canonical.
+
 ## Google Search Console
 
 ### Setup
@@ -465,6 +473,18 @@ Syncs run in the `search-console-sync` workflow: daily at 06:00 UTC for every co
 - **No duplicates:** rows are upserted on `(website, source, date, page_url, query)`. Re-running a sync or retrying a step updates rows instead of duplicating them.
 - **Quotas:** a few large requests (25,000 rows each), a cap on page requests per week, one sync per organisation at a time, at most one manual sync per website every 15 minutes, and quota or 429 errors retried later with backoff.
 
+### Indexation monitoring
+
+The `index-inspection` workflow asks Search Console's **URL Inspection API** whether Google has each live page (published, on the website's own domain, inside the selected property). It runs daily at 07:00 UTC for every connected website, or with **Check now** (website page: all due pages; page view: that page, synchronously).
+
+- **Which pages:** never-checked pages first, then the oldest checks. Indexed pages are re-checked after 7 days, pages that aren't indexed (or failed to inspect) after 2.
+- **What's stored:** every result in `index_inspections` (history: verdict, coverage state, robots/fetch/indexing states, last crawl, Google's and the page's declared canonical, sitemaps, link to the inspection), and the latest state on the page (`index_state`, `index_checked_at`).
+- **Diagnosis** (`src/lib/indexing/diagnose.ts`, deterministic): noindex (meta or header), robots.txt, fetch errors (404, soft 404, 5xx, redirects), "discovered/crawled – not indexed" with specific suggestions, Google choosing a different canonical, the live page declaring a different canonical (republish), and no sitemap. A page whose canonical points elsewhere is expected to stay out of the index.
+- **Quotas:** Google allows about 2,000 inspections a day per property. A run inspects at most 200 pages in batches of 20, one check per organisation at a time, manual page checks are rate-limited (30 per 10 minutes per organisation), and quota errors are retried later. A rejected URL is recorded as *Unknown* without stopping the run; expired access marks the connection for reconnecting.
+- **Retry safety:** a retried batch skips pages the same run already inspected, so history never gets duplicates.
+
+The website page shows index coverage (indexed of live pages, and pages needing attention); each published page has an Indexing card with the diagnosis and history.
+
 ### Dashboard (Analytics)
 
 The dashboard is filtered by website and period (7, 28 or 90 days). It shows:
@@ -475,7 +495,7 @@ The dashboard is filtered by website and period (7, 28 or 90 days). It shows:
 
 Published pages also show their own 28-day performance and top queries.
 
-**Data honesty.** The dashboard states what's available (performance data, with a 2–3 day delay) and what isn't (indexing status). A page without data is described as possibly new, not indexed or not appearing in results; never as "not indexed". Query details exclude queries Google anonymises. All figures are past performance, with no promise of rankings or traffic.
+**Data honesty.** The dashboard states what's available (performance data, with a 2–3 day delay). Indexing status comes from URL Inspection (below), never from missing performance data. A page without data is described as possibly new, not indexed or not appearing in results; never as "not indexed". Query details exclude queries Google anonymises. All figures are past performance, with no promise of rankings or traffic.
 
 **Testing.** The automated tests use a fake Google (`tests/helpers/fake-google.ts`) covering OAuth, the sites list, Search Analytics with grouping and pagination, and injected expired, forbidden and quota errors. A real Google account hasn't been connected in development.
 
@@ -622,7 +642,7 @@ This project uses **Cache Components** (`cacheComponents: true`). Anything that 
 Browser ─► Vercel (Next.js) ─► PostgreSQL (Neon or other managed Postgres)
               ▲   │
    Inngest ───┘   └─► Clerk · OpenAI · WordPress sites · Google · Stripe
- (calls /api/inngest to run workflow steps; cron for Search Console sync)
+ (calls /api/inngest to run workflow steps; crons for the Search Console sync and index checks)
 ```
 
 ### 1. Database (managed PostgreSQL)

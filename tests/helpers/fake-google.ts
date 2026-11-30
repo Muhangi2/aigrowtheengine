@@ -19,6 +19,8 @@ export class FakeGoogle {
     { siteUrl: "https://unverified.com/", permissionLevel: "siteUnverifiedUser" },
   ];
   data: DataPoint[] = [];
+  /** URL Inspection results by URL. Unlisted URLs come back as "URL is unknown to Google". */
+  inspections = new Map<string, Record<string, unknown>>();
   requests: { url: string; body?: unknown }[] = [];
   revoked: string[] = [];
   private failures: { match: (url: string) => boolean; failure: Failure }[] = [];
@@ -72,8 +74,37 @@ export class FakeGoogle {
       }
       return json({ rows: this.query(body) });
     }
+    if (url === "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect") {
+      const site = this.sites.find((s) => s.siteUrl === body.siteUrl && s.permissionLevel !== "siteUnverifiedUser");
+      if (!site) return json({ error: { message: "You do not own this site, or the inspected URL is not part of this property." } }, 403);
+      const domain = site.siteUrl.startsWith("sc-domain:") ? site.siteUrl.slice(10) : new URL(site.siteUrl).hostname;
+      if (!new URL(body.inspectionUrl).hostname.endsWith(domain)) return json({ error: { message: "URL is not part of the property", status: "INVALID_ARGUMENT" } }, 400);
+      const result = this.inspections.get(body.inspectionUrl) ?? { verdict: "NEUTRAL", coverageState: "URL is unknown to Google", robotsTxtState: "ALLOWED", indexingState: "INDEXING_ALLOWED", pageFetchState: "PAGE_FETCH_STATE_UNSPECIFIED" };
+      return json({ inspectionResult: { inspectionResultLink: `https://search.google.com/search-console/inspect?resource_id=${encodeURIComponent(site.siteUrl)}&id=${encodeURIComponent(body.inspectionUrl)}`, indexStatusResult: result } });
+    }
     return json({ error: { message: "Not found" } }, 404);
   };
+
+  inspectionRequests() {
+    return this.requests.filter((r) => r.url.includes("urlInspection"));
+  }
+
+  /** Marks a URL as indexed, with sensible defaults Google would return. */
+  indexed(url: string, overrides: Record<string, unknown> = {}) {
+    this.inspections.set(url, {
+      verdict: "PASS",
+      coverageState: "Submitted and indexed",
+      robotsTxtState: "ALLOWED",
+      indexingState: "INDEXING_ALLOWED",
+      pageFetchState: "SUCCESSFUL",
+      lastCrawlTime: "2026-11-20T10:00:00Z",
+      googleCanonical: url,
+      userCanonical: url,
+      sitemap: [`${new URL(url).origin}/sitemap_index.xml`],
+      crawledAs: "MOBILE",
+      ...overrides,
+    });
+  }
 
   private issue() {
     const token = `access-${++this.n}`;

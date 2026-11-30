@@ -131,3 +131,13 @@ export async function setCanonicalAction(pageId: string, canonicalUrl: string | 
     }),
   );
 }
+
+/** Asks Search Console whether Google has indexed the page, now. */
+export async function inspectPageAction(pageId: string): Promise<ActionResult<{ state: string }>> {
+  return done(
+    await runAuthedAction("content:edit", async (ctx) => {
+      const { inspectPageNow } = await import("@/server/indexing/indexing.service");
+      return inspectPageNow(ctx, String(pageId));
+    }),
+  );
+}

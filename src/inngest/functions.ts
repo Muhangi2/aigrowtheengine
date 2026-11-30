@@ -1,4 +1,5 @@
 import "server-only";
+import { indexInspectionDaily, indexInspectionWorkflow } from "./workflows/index-inspection";
 import { workflowMaintenance } from "./workflows/maintenance";
 import { pageGenerationWorkflow } from "./workflows/page-generation";
 import { pagePublishWorkflow } from "./workflows/page-publish";
@@ -15,6 +16,8 @@ export const inngestFunctions = [
   pagePublishWorkflow,
   searchConsoleSyncWorkflow,
   searchConsoleDailySync,
+  indexInspectionWorkflow,
+  indexInspectionDaily,
   systemTestWorkflow,
   workflowMaintenance,
 ];

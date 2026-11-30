@@ -57,3 +57,7 @@ export const seoSyncRequested = eventType("workflow/seo-sync.requested", {
 export const contentRefreshRequested = eventType("workflow/content-refresh.requested", {
   schema: workflowEnvelope.extend({ pageId: z.uuid() }),
 });
+
+export const indexInspectionRequested = eventType("workflow/index-inspection.requested", {
+  schema: workflowEnvelope.extend({ websiteId: z.uuid() }),
+});

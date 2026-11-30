@@ -118,3 +118,14 @@ export async function disconnectSearchConsoleAction(websiteId: string): Promise<
   if (result.ok) revalidatePath("/dashboard", "layout");
   return result;
 }
+
+/** Queues a URL Inspection check of the website's live pages. */
+export async function checkIndexingAction(websiteId: string): Promise<ActionResult<{ runId: string }>> {
+  const { requestWebsiteIndexCheck } = await import("@/server/indexing/indexing.service");
+  const result = await runAuthedAction("websites:manage", async (ctx) => {
+    const { run } = await requestWebsiteIndexCheck(ctx, String(websiteId));
+    return { runId: run.id };
+  });
+  if (result.ok) revalidatePath("/dashboard", "layout");
+  return result;
+}

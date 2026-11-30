@@ -8,6 +8,7 @@ export const WORKFLOW_TYPE_LABELS: Record<WorkflowType, string> = {
   CONTENT_REFRESH: "Content refresh",
   PAGE_PUBLISH: "WordPress publishing",
   PERFORMANCE_SYNC: "SEO data sync",
+  INDEX_INSPECTION: "Index check",
   SYSTEM_TEST: "System test",
 };
 
