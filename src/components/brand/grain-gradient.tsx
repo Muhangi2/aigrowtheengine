@@ -10,7 +10,7 @@ type GrainGradientProps = {
 };
 
 /**
- * Rankwell's signature surface: a grainy magenta → amber → green gradient
+ * Rankwell's signature surface: a grainy ember → orange → amber gradient
  * with optional ribbed-glass stripes. Pure CSS, no images or client JS.
  * Text placed on it should be dark (it is a light, saturated surface).
  */
@@ -23,16 +23,16 @@ export function GrainGradient({ className, ribbed = true, flip = false, children
         style={{
           backgroundColor: "var(--grain-1)",
           backgroundImage: [
-            // soft light pool at the bottom centre
-            "radial-gradient(60% 70% at 55% 115%, rgb(255 236 250 / 0.75), transparent 70%)",
-            // green bloom, right
-            "radial-gradient(45% 80% at 95% 45%, var(--grain-3), transparent 70%)",
-            // amber band, upper middle
-            "radial-gradient(35% 75% at 62% 0%, var(--grain-2), transparent 70%)",
-            // deep plum shadow, upper left
-            "radial-gradient(55% 90% at 0% 0%, rgb(70 6 58 / 0.9), transparent 70%)",
+            // warm cream pool at the bottom centre
+            "radial-gradient(60% 70% at 58% 115%, rgb(255 238 220 / 0.8), transparent 70%)",
+            // peach bloom, right
+            "radial-gradient(45% 80% at 96% 40%, var(--grain-3), transparent 70%)",
+            // hot orange core, upper middle
+            "radial-gradient(40% 80% at 60% 0%, #ff8a2a, transparent 70%)",
+            // ember shadow, upper left
+            "radial-gradient(55% 90% at 0% 0%, rgb(30 6 2 / 0.92), transparent 70%)",
             // base sweep
-            "linear-gradient(100deg, #7d0f6a 0%, #b01b93 28%, #8e4a3e 50%, #d9b13f 64%, #7fd84e 82%, #2fd46f 100%)",
+            "linear-gradient(100deg, #3a0c03 0%, #9a2408 24%, var(--grain-2) 50%, #ff9a3c 70%, #ffb877 86%, var(--grain-3) 100%)",
           ].join(", "),
         }}
       />
@@ -52,8 +52,8 @@ export function GrainGradient({ className, ribbed = true, flip = false, children
       )}
 
       {/* film grain */}
-      <div aria-hidden className="bg-noise absolute inset-0 -z-10 opacity-45 mix-blend-overlay" />
-      <div aria-hidden className="bg-noise absolute inset-0 -z-10 opacity-[0.12] mix-blend-multiply" />
+      <div aria-hidden className="bg-noise absolute inset-0 -z-10 opacity-70 mix-blend-overlay" />
+      <div aria-hidden className="bg-noise absolute inset-0 -z-10 opacity-[0.22] mix-blend-multiply" />
 
       {children}
     </div>

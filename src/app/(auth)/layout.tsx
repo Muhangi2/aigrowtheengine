@@ -37,7 +37,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* Brand panel */}
       <div className="hidden p-3 lg:block">
         <GrainGradient className="flex h-full flex-col justify-between rounded-[1.5rem] p-10 text-neutral-950">
-          <p className="font-mono text-[11px] tracking-[0.18em] uppercase opacity-70">{siteConfig.name}</p>
+          <p className="font-mono text-[11px] tracking-[0.18em] text-white/80 uppercase">{siteConfig.name}</p>
 
           <div className="max-w-md space-y-8">
             <h2 className="text-5xl leading-[1.02] font-medium tracking-[-0.04em] text-balance">
@@ -59,7 +59,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </ul>
           </div>
 
-          <p className="text-sm text-neutral-900/75">
+          <p className="text-sm text-white/85">
             Built for businesses of every kind, and the agencies that serve them
           </p>
         </GrainGradient>

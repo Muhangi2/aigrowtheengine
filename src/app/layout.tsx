@@ -69,7 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ClerkProvider
           appearance={{
             variables: {
-              colorPrimary: "#1c1b19",
+              colorPrimary: "#e8571d",
               borderRadius: "0.75rem",
               fontFamily: "var(--font-sans)",
             },

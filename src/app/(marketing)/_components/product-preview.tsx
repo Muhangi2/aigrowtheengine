@@ -111,8 +111,8 @@ export function ProductPreview() {
                   <div key={row.page} className="grid grid-cols-12 items-center border-b px-3 py-2 text-[11px] last:border-b-0">
                     <span className="col-span-7 truncate font-medium">{row.page}</span>
                     <span className="col-span-2 flex items-center justify-end gap-1.5 tabular-nums">
-                      <span className="hidden h-1 w-8 overflow-hidden rounded-full bg-muted sm:block">
-                        <span className="block h-full rounded-full bg-primary" style={{ width: `${row.score}%` }} />
+                      <span className="hidden h-1 w-10 overflow-hidden rounded-full bg-foreground/10 sm:block">
+                        <span className="block h-full rounded-full bg-foreground" style={{ width: `${row.score}%` }} />
                       </span>
                       {row.score}
                     </span>
@@ -168,7 +168,7 @@ export function ProductPreview() {
       {/* Floating cards */}
       <div
         aria-hidden
-        className="absolute -bottom-6 -left-4 hidden w-60 animate-float rounded-xl border bg-popover/95 p-3 shadow-elevated backdrop-blur sm:block lg:-left-12"
+        className="absolute bottom-8 -left-3 hidden w-60 animate-float rounded-xl border bg-popover/95 p-3 shadow-elevated backdrop-blur sm:block lg:-left-10"
       >
         <div className="flex items-center gap-2 text-xs font-medium">
           <SealCheckIcon className="size-4 text-success" weight="fill" />
