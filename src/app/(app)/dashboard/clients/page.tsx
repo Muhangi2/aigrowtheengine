@@ -21,7 +21,7 @@ export default async function ClientsPage() {
   const addButton = canManage && (
     <Button render={<Link href="/dashboard/clients/new" />} nativeButton={false}>
       <PlusIcon data-icon="inline-start" aria-hidden />
-      Add client
+      Add business
     </Button>
   );
 
@@ -32,11 +32,11 @@ export default async function ClientsPage() {
       {workspaces.length === 0 ? (
         <EmptyState
           icon={UsersIcon}
-          title="No clients yet"
+          title="No businesses yet"
           description={
             canManage
-              ? "Add a client to start managing their websites and content."
-              : "An admin or owner can add clients to this organization."
+              ? "Add your business to start managing its websites and content. Agencies: add one per client."
+              : "An admin or owner can add businesses to this organization."
           }
           action={addButton}
         />

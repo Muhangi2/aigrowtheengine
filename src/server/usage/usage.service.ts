@@ -218,7 +218,7 @@ export async function getUsageBreakdown(organizationId: string, period: { start:
   const perWs = new Map<string | null, WorkspaceUsage>();
   for (const r of byWs) {
     const id = r.clientWorkspaceId;
-    const row = perWs.get(id) ?? { workspaceId: id, name: id ? (names.get(id) ?? "Deleted client") : "Not attributed", aiRequests: 0, tokens: 0, costUsd: 0, pagesGenerated: 0, pagesPublished: 0 };
+    const row = perWs.get(id) ?? { workspaceId: id, name: id ? (names.get(id) ?? "Deleted business") : "Not attributed", aiRequests: 0, tokens: 0, costUsd: 0, pagesGenerated: 0, pagesPublished: 0 };
     const qty = r._sum.quantity ?? 0;
     if (r.meter === "AI_REQUEST") row.aiRequests += qty;
     if (r.meter === "AI_INPUT_TOKENS" || r.meter === "AI_OUTPUT_TOKENS") row.tokens += qty;

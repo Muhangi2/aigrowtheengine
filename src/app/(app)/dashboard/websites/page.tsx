@@ -24,10 +24,10 @@ export default async function WebsitesPage() {
         <EmptyState
           icon={GlobeIcon}
           title="No websites yet"
-          description="Websites are added from a client's page. Open a client to add their first site."
+          description="Websites are added from a business's page. Open a business to add its first site."
           action={
             <Button variant="outline" render={<Link href="/dashboard/clients" />} nativeButton={false}>
-              Go to clients
+              Go to businesses
             </Button>
           }
         />

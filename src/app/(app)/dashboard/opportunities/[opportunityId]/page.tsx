@@ -217,7 +217,7 @@ export default async function OpportunityPage({ params }: PageProps<"/dashboard/
                       </Link>
                     ),
                   },
-                  { label: "Client", value: o.website.clientWorkspace.name },
+                  { label: "Business", value: o.website.clientWorkspace.name },
                   { label: "Proposed by", value: o.createdBy?.name ?? o.createdBy?.email ?? null },
                   { label: "Created", value: dateFormat.format(o.createdAt) },
                 ]}

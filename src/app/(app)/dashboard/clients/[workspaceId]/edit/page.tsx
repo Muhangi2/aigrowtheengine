@@ -8,7 +8,7 @@ import { orNotFound } from "@/server/http/page-helpers";
 import { getWorkspace } from "@/server/workspaces/workspace.service";
 import { WorkspaceForm } from "../../_components/workspace-form";
 
-export const metadata: Metadata = { title: "Edit client" };
+export const metadata: Metadata = { title: "Edit business" };
 
 export default async function EditClientPage({ params }: PageProps<"/dashboard/clients/[workspaceId]/edit">) {
   const { workspaceId } = await params;
@@ -18,7 +18,7 @@ export default async function EditClientPage({ params }: PageProps<"/dashboard/c
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <BackLink href={`/dashboard/clients/${workspace.id}`}>{workspace.name}</BackLink>
-      <PageHeader title="Edit client" />
+      <PageHeader title="Edit business" />
       {can(ctx, "workspaces:manage") ? (
         <WorkspaceForm
           mode="edit"
@@ -26,7 +26,7 @@ export default async function EditClientPage({ params }: PageProps<"/dashboard/c
           initialValues={{ name: workspace.name, description: workspace.description ?? "" }}
         />
       ) : (
-        <AccessDenied message="Only admins and owners can edit clients." />
+        <AccessDenied message="Only admins and owners can edit businesses." />
       )}
     </div>
   );

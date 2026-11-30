@@ -12,7 +12,7 @@ import { listWebsites } from "@/server/websites/website.service";
 import { getWorkspace } from "@/server/workspaces/workspace.service";
 import { WebsiteList } from "../../websites/_components/website-list";
 
-export const metadata: Metadata = { title: "Client" };
+export const metadata: Metadata = { title: "Business" };
 
 export default async function ClientDetailsPage({ params }: PageProps<"/dashboard/clients/[workspaceId]">) {
   const { workspaceId } = await params;
@@ -33,7 +33,7 @@ export default async function ClientDetailsPage({ params }: PageProps<"/dashboar
 
   return (
     <div className="space-y-6">
-      <BackLink href="/dashboard/clients">Clients</BackLink>
+      <BackLink href="/dashboard/clients">Businesses</BackLink>
       <PageHeader
         title={workspace.name}
         description={workspace.description ?? undefined}
@@ -64,8 +64,8 @@ export default async function ClientDetailsPage({ params }: PageProps<"/dashboar
             title="No websites yet"
             description={
               canAddWebsite
-                ? "Add this client's website to set up its business and brand profile."
-                : "An admin or owner can add websites for this client."
+                ? "Add this business's website to set up its business and brand profile."
+                : "An admin or owner can add websites for this business."
             }
             action={addWebsite}
           />

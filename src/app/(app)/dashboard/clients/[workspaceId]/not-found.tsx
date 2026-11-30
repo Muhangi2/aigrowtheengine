@@ -7,11 +7,11 @@ export default function ClientNotFound() {
   return (
     <EmptyState
       icon={UsersIcon}
-      title="Client not found"
-      description="This client doesn't exist, or it belongs to a different organization."
+      title="Business not found"
+      description="This business doesn't exist, or it belongs to a different organization."
       action={
         <Button render={<Link href="/dashboard/clients" />} nativeButton={false}>
-          Back to clients
+          Back to businesses
         </Button>
       }
     />

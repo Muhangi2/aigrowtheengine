@@ -76,7 +76,7 @@ async function setup(name = "Acme", status: PageStatus = "DRAFT") {
         validation: { errors: [], warnings: [], wordCount: 10, removed: { internalLinks: 0, sources: 0, structuredData: 0 } },
         generation: {
           model: "gpt-5.5",
-          promptVersion: "page-generation@1",
+          promptVersion: "page-generation@2",
           calls: 1,
           usage: { inputTokens: 1, cachedInputTokens: 0, outputTokens: 1, reasoningTokens: 0, totalTokens: 2 },
           costUsd: 0.01,

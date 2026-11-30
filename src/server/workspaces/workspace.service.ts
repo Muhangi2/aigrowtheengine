@@ -35,13 +35,13 @@ export async function listWorkspaces(ctx: AuthContext) {
 /** Throws NotFoundError for missing IDs and for other organisations' IDs alike. */
 export async function getWorkspace(ctx: AuthContext, workspaceId: string) {
   authorize(ctx, "content:view");
-  if (!z.uuid().safeParse(workspaceId).success) throw new NotFoundError("Client workspace");
+  if (!z.uuid().safeParse(workspaceId).success) throw new NotFoundError("Business");
 
   const workspace = await getDb().clientWorkspace.findFirst({
     where: { id: workspaceId, organizationId: ctx.organizationId },
     include: { _count: { select: { websites: true } } },
   });
-  if (!workspace) throw new NotFoundError("Client workspace");
+  if (!workspace) throw new NotFoundError("Business");
   return workspace;
 }
 
@@ -90,7 +90,7 @@ export async function updateWorkspace(ctx: AuthContext, workspaceId: string, inp
 
 function mapConflict(error: unknown) {
   if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-    return new ConflictError("A client with this name already exists");
+    return new ConflictError("A business with this name already exists");
   }
   return error;
 }

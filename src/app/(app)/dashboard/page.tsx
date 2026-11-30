@@ -29,10 +29,10 @@ export default async function DashboardPage() {
       <PageHeader title="Dashboard" description={nav.description} />
 
       <section aria-label="Key metrics" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Clients" icon={UsersIcon} value={counts.clients} hint="Active client workspaces" />
-        <StatCard label="Websites" icon={GlobeIcon} value={counts.websites} hint="Across all clients" />
-        <StatCard label="Published pages" icon={FileTextIcon} value={counts.publishedPages} hint="Live on client sites" />
-        <StatCard label="Tracked keywords" icon={SearchIcon} value={counts.trackedKeywords} hint="Across all clients" />
+        <StatCard label="Businesses" icon={UsersIcon} value={counts.clients} hint="Businesses and brands" />
+        <StatCard label="Websites" icon={GlobeIcon} value={counts.websites} hint="Across all businesses" />
+        <StatCard label="Published pages" icon={FileTextIcon} value={counts.publishedPages} hint="Live on your sites" />
+        <StatCard label="Tracked keywords" icon={SearchIcon} value={counts.trackedKeywords} hint="Across all websites" />
       </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -41,7 +41,7 @@ export default async function DashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle>Recently updated websites</CardTitle>
-              <CardDescription>The latest changes to client websites.</CardDescription>
+              <CardDescription>The latest changes to your websites.</CardDescription>
             </CardHeader>
             <CardContent>
               {recentWebsites.length === 0 ? (

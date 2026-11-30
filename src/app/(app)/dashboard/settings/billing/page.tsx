@@ -119,18 +119,18 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Usage by client</CardTitle>
-            <CardDescription>For re-billing clients. Estimated AI cost, at published model prices.</CardDescription>
+            <CardTitle>Usage by business</CardTitle>
+            <CardDescription>Agencies can use this to re-bill clients. Estimated AI cost, at published model prices.</CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             {breakdown.byWorkspace.length === 0 ? (
               <p className="text-sm text-muted-foreground">No usage yet this period.</p>
             ) : (
               <table className="w-full text-sm">
-                <caption className="sr-only">Usage by client this period</caption>
+                <caption className="sr-only">Usage by business this period</caption>
                 <thead className="text-left text-xs text-muted-foreground">
                   <tr>
-                    <th scope="col" className="py-2 font-medium">Client</th>
+                    <th scope="col" className="py-2 font-medium">Business</th>
                     <th scope="col" className="py-2 text-right font-medium">Generated</th>
                     <th scope="col" className="py-2 text-right font-medium">Published</th>
                     <th scope="col" className="hidden py-2 text-right font-medium sm:table-cell">AI requests</th>

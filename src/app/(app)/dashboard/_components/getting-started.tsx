@@ -7,9 +7,9 @@ type Step = { label: string; done: boolean; href?: string };
 /** Setup checklist driven by the organisation's real data. */
 export function GettingStarted({ clients, websites }: { clients: number; websites: number }) {
   const steps: Step[] = [
-    { label: "Create your agency", done: true },
-    { label: "Add your first client", done: clients > 0, href: "/dashboard/clients/new" },
-    { label: "Add a client website", done: websites > 0, href: "/dashboard/clients" },
+    { label: "Create your organization", done: true },
+    { label: "Add your business", done: clients > 0, href: "/dashboard/clients/new" },
+    { label: "Add your website", done: websites > 0, href: "/dashboard/clients" },
     { label: "Connect WordPress (coming soon)", done: false },
     { label: "Connect Google Search Console (coming soon)", done: false },
   ];

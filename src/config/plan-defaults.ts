@@ -29,7 +29,7 @@ export const PLAN_DEFAULTS: readonly PlanDefinition[] = [
   {
     key: "starter",
     name: "Starter",
-    description: "For freelancers and small agencies getting started.",
+    description: "For one business website: a local shop, salon, clinic, online store or freelancer.",
     priceMonthlyCents: 1900,
     currency: "usd",
     maxActiveWebsites: 1,
@@ -42,7 +42,7 @@ export const PLAN_DEFAULTS: readonly PlanDefinition[] = [
   {
     key: "growth",
     name: "Growth",
-    description: "For agencies managing several client sites.",
+    description: "For growing businesses with several websites, brands or locations.",
     priceMonthlyCents: 5900,
     currency: "usd",
     maxActiveWebsites: 5,
@@ -55,7 +55,7 @@ export const PLAN_DEFAULTS: readonly PlanDefinition[] = [
   {
     key: "agency",
     name: "Agency",
-    description: "For agencies running content across many clients.",
+    description: "For agencies and multi-brand companies managing many websites.",
     priceMonthlyCents: 14900,
     currency: "usd",
     maxActiveWebsites: 20,

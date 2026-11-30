@@ -63,7 +63,7 @@ export const ROLE_LABELS: Record<MemberRole, string> = {
 
 export const ROLE_DESCRIPTIONS: Record<MemberRole, string> = {
   OWNER: "Full control, including billing and team members.",
-  ADMIN: "Manages clients, websites, content and publishing.",
+  ADMIN: "Manages businesses, websites, content and publishing.",
   EDITOR: "Creates, edits and generates content, and submits it for approval.",
   VIEWER: "Can view content and analytics.",
 };

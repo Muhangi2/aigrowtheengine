@@ -25,10 +25,10 @@ export default async function KeywordsPage() {
         <EmptyState
           icon={SearchIcon}
           title="No websites yet"
-          description="Add a client website first, then add or import its keywords."
+          description="Add a website first, then add or import its keywords."
           action={
             <Button variant="outline" render={<Link href="/dashboard/clients" />} nativeButton={false}>
-              Go to clients
+              Go to businesses
             </Button>
           }
         />

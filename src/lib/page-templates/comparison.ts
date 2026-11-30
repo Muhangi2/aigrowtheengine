@@ -24,7 +24,7 @@ export const comparisonTemplate: PageTemplateDefinition<z.output<typeof inputSch
       required: true,
       maxLength: 100,
       placeholder: "Invisalign",
-      hint: "Usually the client's own product or service.",
+      hint: "Usually the business's own product or service.",
     },
     {
       key: "alternatives",
@@ -65,6 +65,6 @@ export const comparisonTemplate: PageTemplateDefinition<z.output<typeof inputSch
     { heading: "Detailed comparison", purpose: "One section per criterion." },
     { heading: "Who each option is for", purpose: "Match options to situations." },
     { heading: "FAQs", purpose: "Common decision questions." },
-    { heading: "Call to action", purpose: "Next step for readers who choose the client's option." },
+    { heading: "Call to action", purpose: "Next step for readers who choose the business's option." },
   ],
 };

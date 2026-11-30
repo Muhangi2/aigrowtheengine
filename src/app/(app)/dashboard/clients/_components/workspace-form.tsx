@@ -31,7 +31,7 @@ export function WorkspaceForm(props: WorkspaceFormProps) {
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
       <Card>
         <CardContent className="space-y-5">
-          <FormField id="name" label="Client name" required error={fieldErrors.name}>
+          <FormField id="name" label="Business name" required error={fieldErrors.name}>
             <Input
               id="name"
               value={values.name}
@@ -44,7 +44,7 @@ export function WorkspaceForm(props: WorkspaceFormProps) {
           <FormField
             id="description"
             label="Notes"
-            hint="Internal notes about this client, such as goals or contacts. Only your team sees this."
+            hint="Internal notes about this business, such as goals or contacts. Only your team sees this."
             error={fieldErrors.description}
           >
             <Textarea
@@ -61,7 +61,7 @@ export function WorkspaceForm(props: WorkspaceFormProps) {
       <FormError message={formError} />
       <FormActions
         pending={pending}
-        submitLabel={props.mode === "create" ? "Add client" : "Save changes"}
+        submitLabel={props.mode === "create" ? "Add business" : "Save changes"}
         pendingLabel={props.mode === "create" ? "Adding…" : "Saving…"}
         onCancel={() => router.back()}
       />

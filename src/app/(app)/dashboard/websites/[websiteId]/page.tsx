@@ -123,7 +123,7 @@ export default async function WebsiteDetailsPage({ params }: PageProps<"/dashboa
               { label: "CMS", value: <Badge variant="outline">{CMS_LABELS[website.platform]}</Badge> },
               { label: "Preferred language", value: languageLabel(website.defaultLanguage) },
               { label: "Primary market", value: countryLabel(website.defaultCountry) },
-              { label: "Client", value: website.clientWorkspace.name },
+              { label: "Business", value: website.clientWorkspace.name },
               { label: "Added", value: dateFormat.format(website.createdAt) },
             ]}
           />

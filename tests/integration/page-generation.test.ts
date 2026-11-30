@@ -118,7 +118,7 @@ describe("page generation workflow", () => {
     expect(stored!.internalLinks).toEqual([]); // the fake link isn't a known page of this site
     expect(stored!.structuredData[0]).toMatchObject({ type: "FAQPage", jsonLd: { "@type": "FAQPage" } });
     expect(stored!.missingInformation).toEqual(["Typical response time"]);
-    expect(stored!.generation).toMatchObject({ model: "gpt-5.5", promptVersion: "page-generation@1", calls: 1, opportunityId: t.opportunity.id });
+    expect(stored!.generation).toMatchObject({ model: "gpt-5.5", promptVersion: "page-generation@2", calls: 1, opportunityId: t.opportunity.id });
 
     // Not published.
     expect(await db.publishRecord.count()).toBe(0);
