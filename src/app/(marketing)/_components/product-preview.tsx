@@ -4,9 +4,8 @@ import {
   GlobeIcon,
   LayoutDashboardIcon,
   LightbulbIcon,
-  SendIcon,
   SearchIcon,
-  SealCheckIcon,
+  SendIcon,
   TrendingUpIcon,
 } from "@/components/icons";
 import { LogoMark } from "@/components/shared/logo";
@@ -171,7 +170,7 @@ export function ProductPreview() {
         className="absolute bottom-8 -left-3 hidden w-60 animate-float rounded-xl border bg-popover/95 p-3 shadow-elevated backdrop-blur sm:block lg:-left-10"
       >
         <div className="flex items-center gap-2 text-xs font-medium">
-          <SealCheckIcon className="size-4 text-success" weight="fill" />
+          <CircleCheckIcon className="size-4 text-success" weight="fill" />
           Quality checks passed
         </div>
         <ul className="mt-2 space-y-1 text-[11px] text-muted-foreground">

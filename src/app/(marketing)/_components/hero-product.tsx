@@ -9,9 +9,9 @@ import {
   LayoutDashboardIcon,
   LightbulbIcon,
   LinkIcon,
+  PencilLineIcon,
   SearchIcon,
   SendIcon,
-  SparklesIcon,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
@@ -113,7 +113,7 @@ export function HeroProduct() {
             ))}
           </div>
           <div className="mt-6 flex items-center gap-2 text-[11px] text-muted-foreground">
-            <SparklesIcon className="size-3.5 text-primary" weight="fill" />
+            <PencilLineIcon className="size-3.5 text-primary" />
             {done ? "Draft ready for review · 1,240 words" : "Writing in your brand voice…"}
           </div>
         </div>

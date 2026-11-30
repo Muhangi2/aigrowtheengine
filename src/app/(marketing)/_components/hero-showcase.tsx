@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { CircleCheckIcon, SendIcon, SparklesIcon } from "@/components/icons";
+import { CircleCheckIcon, FileTextIcon, SendIcon } from "@/components/icons";
 
 /**
  * The hero product shot. It starts tilted back in 3D and settles flat as the
@@ -30,10 +30,10 @@ export function HeroShowcase({ children }: { children: React.ReactNode }) {
 }
 
 const EVENTS = [
-  { icon: SparklesIcon, text: "Generated “Plumber in Leeds”" },
+  { icon: FileTextIcon, text: "Generated “Plumber in Leeds”" },
   { icon: CircleCheckIcon, text: "11/11 checks passed · “CRM for law firms”" },
   { icon: SendIcon, text: "Published “Hair salon in Nairobi” to WordPress" },
-  { icon: SparklesIcon, text: "Generated “Dentist in Lisbon”" },
+  { icon: FileTextIcon, text: "Generated “Dentist in Lisbon”" },
   { icon: SendIcon, text: "Published “Brunch café in Melbourne”" },
 ];
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangleIcon, ArrowDownIcon, ArrowUpIcon, CheckCircle2Icon, Loader2Icon, PlusIcon, Trash2Icon, WandSparklesIcon } from "@/components/icons";
+import { AlertTriangleIcon, ArrowDownIcon, ArrowUpIcon, CheckCircle2Icon, LinkIcon, Loader2Icon, PlusIcon, Trash2Icon } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -244,7 +244,7 @@ export function PageEditor({
                         />
                       </div>
                       <Button type="button" variant="outline" onClick={() => update({ slug: slugify(state.h1, 80) })} title="Make a slug from the H1">
-                        <WandSparklesIcon data-icon="inline-start" aria-hidden />
+                        <LinkIcon data-icon="inline-start" aria-hidden />
                         From H1
                       </Button>
                     </div>

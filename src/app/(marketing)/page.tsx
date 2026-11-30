@@ -1,17 +1,17 @@
 import Link from "next/link";
 import {
   ArrowRightIcon,
-  CircleCheckIcon,
   ChartLineUpIcon,
+  CircleCheckIcon,
   ClockCounterClockwiseIcon,
   FileTextIcon,
   GlobeIcon,
   GoogleLogoIcon,
   LinkIcon,
   LockKeyIcon,
+  PencilLineIcon,
   PlusIcon,
   ShieldCheckIcon,
-  SparklesIcon,
   TreeStructureIcon,
   type AppIcon,
 } from "@/components/icons";
@@ -194,7 +194,7 @@ function Integrations() {
   const items: { icon: AppIcon; label: string }[] = [
     { icon: GlobeIcon, label: "WordPress" },
     { icon: GoogleLogoIcon, label: "Google Search Console" },
-    { icon: SparklesIcon, label: "OpenAI" },
+    { icon: PencilLineIcon, label: "OpenAI" },
     { icon: FileTextIcon, label: "CSV import" },
     { icon: ShieldCheckIcon, label: "Secure sign-in" },
     { icon: TreeStructureIcon, label: "JSON-LD schema" },

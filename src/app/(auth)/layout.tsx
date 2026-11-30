@@ -1,17 +1,17 @@
 import Link from "next/link";
-import { ChartLineUpIcon, SealCheckIcon, WandSparklesIcon } from "@/components/icons";
+import { ChartLineUpIcon, FileTextIcon, ShieldCheckIcon } from "@/components/icons";
 import { GrainGradient } from "@/components/brand/grain-gradient";
 import { Logo } from "@/components/shared/logo";
 import { siteConfig } from "@/config/site";
 
 const highlights = [
   {
-    icon: WandSparklesIcon,
+    icon: FileTextIcon,
     title: "Generate on-brand pages",
     body: "Proven templates, written in your brand's voice.",
   },
   {
-    icon: SealCheckIcon,
+    icon: ShieldCheckIcon,
     title: "Quality checked, human approved",
     body: "Automated checks and review before anything goes live.",
   },

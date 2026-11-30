@@ -1,16 +1,16 @@
 "use client";
 import React from "react";
 import {
+  ArrowUpRightIcon,
   BuildingsIcon,
   ChartLineUpIcon,
+  FileTextIcon,
   GlobeIcon,
+  LinkIcon,
   MapPinIcon,
   SearchIcon,
-  SparklesIcon,
   TargetIcon,
   UsersFourIcon,
-  ArrowUpRightIcon,
-  LinkIcon,
   type AppIcon,
 } from "@/components/icons";
 import { motion, useMotionValue, useMotionTemplate } from "motion/react";
@@ -37,7 +37,7 @@ const TAG_ROWS: Tag[][] = [
   [
     { id: "keywords", icon: SearchIcon, label: "Keyword research" },
     { id: "scoring", icon: TargetIcon, label: "Opportunity scoring" },
-    { id: "generation", icon: SparklesIcon, label: "On-brand generation" },
+    { id: "generation", icon: FileTextIcon, label: "On-brand generation" },
     { id: "linking", icon: LinkIcon, label: "Internal linking" },
     { id: "search-console", icon: ChartLineUpIcon, label: "Search Console" },
     { id: "multi-site", icon: BuildingsIcon, label: "Multi-site" },

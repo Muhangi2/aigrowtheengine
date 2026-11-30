@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeftIcon, ArrowRightIcon, CircleCheckIcon, SealCheckIcon } from "@/components/icons";
+import { ArrowLeftIcon, ArrowRightIcon, CircleCheckIcon } from "@/components/icons";
 import { GrainGradient } from "@/components/brand/grain-gradient";
 import { cn } from "@/lib/utils";
 
@@ -243,7 +243,7 @@ function GeneratePanel() {
           <div key={i} className="h-2 rounded-full bg-neutral-200" style={{ width: `${w}%` }} />
         ))}
         <div className="flex items-center gap-1.5 pt-1 text-[11px] text-emerald-700">
-          <SealCheckIcon className="size-3.5" weight="fill" />
+          <CircleCheckIcon className="size-3.5" weight="fill" />
           11 of 11 quality checks passed
         </div>
       </div>

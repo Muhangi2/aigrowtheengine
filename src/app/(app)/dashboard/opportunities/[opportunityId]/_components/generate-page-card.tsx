@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SparklesIcon } from "@/components/icons";
+import { FileTextIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,7 +57,7 @@ export function GeneratePageCard({ opportunityId, pageId, latestRun, blockedReas
             </Button>
           )}
           <Button onClick={generate} disabled={pending || running || blockedReason !== null}>
-            <SparklesIcon data-icon="inline-start" aria-hidden />
+            <FileTextIcon data-icon="inline-start" aria-hidden />
             {pending ? "Starting…" : pageId ? "Generate new version" : "Generate page"}
           </Button>
         </div>
