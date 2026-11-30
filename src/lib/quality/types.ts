@@ -64,6 +64,9 @@ export type ComparablePage = {
   seoTitle: string | null;
   metaDescription: string | null;
   text: string;
+  /** The page's own URL, and its canonical override (if any). */
+  url?: string;
+  canonicalUrl?: string | null;
 };
 
 export type QualityInput = {
@@ -80,6 +83,10 @@ export type QualityInput = {
     templateInputs: Record<string, unknown> | null;
     primaryKeyword: string | null;
     minWords?: number;
+    /** The page's own URL (live URL or base URL + slug). Defaults to base URL + slug. */
+    url?: string;
+    /** Canonical override: another URL this page defers to. Null/absent = self-canonical. */
+    canonicalUrl?: string | null;
   };
   internalLinks: { anchorText: string; targetUrl: string }[];
   structuredData: { type: string; jsonLd: Record<string, unknown> }[];

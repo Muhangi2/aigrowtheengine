@@ -40,6 +40,10 @@ import { documentToWordPressHtml, hasPostMarker } from "./html";
 
 export type PublishMode = "draft" | "publish";
 
+const CANONICAL_UNSUPPORTED =
+  "This page points its canonical URL at another page, but the WordPress connection has no canonical field to send it to. " +
+  "Install Yoast SEO or Rank Math with REST access to its fields and verify the connection again, or clear the canonical override.";
+
 export async function requestPagePublish(ctx: AuthContext, pageId: string, input: unknown) {
   authorize(ctx, "content:publish");
   await enforceRateLimit(ctx, "content.publish");
@@ -49,16 +53,19 @@ export async function requestPagePublish(ctx: AuthContext, pageId: string, input
 
   const preview = await db.page.findFirst({
     where: { id: pageId, organizationId: ctx.organizationId },
-    select: { websiteId: true, currentVersionId: true },
+    select: { websiteId: true, currentVersionId: true, canonicalUrl: true },
   });
   if (!preview) throw new NotFoundError("Page");
   if (preview.currentVersionId !== versionId) throw new ConflictError("This page has a newer version. Reload to see it.");
 
   const credential = await db.integrationCredential.findFirst({
     where: { websiteId: preview.websiteId, organizationId: ctx.organizationId, provider: "WORDPRESS" },
-    select: { status: true },
+    select: { status: true, config: true },
   });
   if (!credential) throw new ConflictError("Connect this website to WordPress first (on the website page).");
+  if (preview.canonicalUrl && !(credential.config as { seoMeta?: { canonical?: string } }).seoMeta?.canonical) {
+    throw new ConflictError(CANONICAL_UNSUPPORTED);
+  }
   if (credential.status !== "ACTIVE") throw new ConflictError("The WordPress connection needs attention. Verify or reconnect it on the website page.");
 
   // Fresh checks: other pages may have changed since approval.
@@ -129,7 +136,7 @@ export async function loadPublishContext(organizationId: string, pageId: string,
     select: { config: true },
   });
   if (!credential) throw new ConflictError("This website isn't connected to WordPress");
-  const config = credential.config as { postType: WordPressPostType; canPostStructuredData: boolean; seoMeta: { title?: string; description?: string }; siteUrl: string };
+  const config = credential.config as { postType: WordPressPostType; canPostStructuredData: boolean; seoMeta: { title?: string; description?: string; canonical?: string }; siteUrl: string };
 
   const version = page.currentVersion;
   const seo = await loadPageSeoContext(organizationId, versionId);
@@ -139,6 +146,9 @@ export async function loadPublishContext(organizationId: string, pageId: string,
   const meta: Record<string, string> = {};
   if (config.seoMeta?.title) meta[config.seoMeta.title] = doc.seoTitle;
   if (config.seoMeta?.description) meta[config.seoMeta.description] = doc.metaDescription;
+  // Empty clears an earlier override, so the SEO plugin falls back to the page's own URL.
+  if (config.seoMeta?.canonical) meta[config.seoMeta.canonical] = page.canonicalUrl ?? "";
+  else if (page.canonicalUrl) throw new ConflictError(CANONICAL_UNSUPPORTED);
 
   const post: Omit<PostInput, "status"> = {
     title: doc.h1,

@@ -29,6 +29,8 @@ import { RerunChecksButton } from "./_components/rerun-checks-button";
 import { ReviewActions } from "./_components/review-actions";
 import { VersionHistory } from "./_components/version-history";
 import { EntitiesCard } from "@/components/seo/entities-card";
+import { getCanonicalOverview } from "@/server/seo/canonical.service";
+import { CanonicalCard } from "./_components/canonical-card";
 import { loadPageSeoContext, pageStructuredData } from "@/server/seo/page-seo-context";
 
 export const metadata: Metadata = { title: "Page" };
@@ -50,6 +52,7 @@ export default async function PageView({ params, searchParams }: PageProps<"/das
   const publishing = await getPublishingStatus(ctx, page.id);
   const seo = version ? await loadPageSeoContext(ctx.organizationId, version.id) : null;
   const structuredData = seo ? pageStructuredData(seo) : [];
+  const canonical = version ? await getCanonicalOverview(ctx, page.id) : null;
   const links = version ? await getPageLinks(ctx, page.id) : null;
   const performance = page.publishedUrl && can(ctx, "analytics:view") ? await getPagePerformance(ctx, page.id) : null;
   type RawLink = NonNullable<typeof links>["applied"][number] & { linkable?: boolean };
@@ -232,6 +235,8 @@ export default async function PageView({ params, searchParams }: PageProps<"/das
                 }))}
               />
             )}
+
+            {canonical && isCurrent && <CanonicalCard {...canonical} canEdit={can(ctx, "content:edit")} />}
 
             {performance && <SearchPerformanceCard data={performance} />}
 

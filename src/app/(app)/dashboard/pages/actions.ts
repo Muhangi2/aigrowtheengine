@@ -120,3 +120,14 @@ export async function restoreLinkAction(linkId: string): Promise<ActionResult<nu
     }),
   );
 }
+
+/** Sets or clears (null) the page's canonical URL override. */
+export async function setCanonicalAction(pageId: string, canonicalUrl: string | null): Promise<ActionResult<{ canonicalUrl: string | null }>> {
+  return done(
+    await runAuthedAction("content:edit", async (ctx) => {
+      const { setPageCanonical } = await import("@/server/seo/canonical.service");
+      const result = await setPageCanonical(ctx, String(pageId), { canonicalUrl });
+      return { canonicalUrl: result.canonicalUrl };
+    }),
+  );
+}

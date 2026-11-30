@@ -30,7 +30,7 @@ export type WordPressConfig = {
   /** The user can post <script> (JSON-LD) without WordPress stripping it. */
   canPostStructuredData: boolean;
   /** Meta keys an SEO plugin exposes for the SEO title and description. */
-  seoMeta: { title?: string; description?: string; plugin?: string };
+  seoMeta: { title?: string; description?: string; canonical?: string; plugin?: string };
   warnings: string[];
   verifiedAt: string;
 };
@@ -43,8 +43,8 @@ const REQUIRED_CAPABILITIES: Record<WordPressPostType, string[]> = {
 };
 
 const SEO_PLUGINS = [
-  { plugin: "Yoast SEO", title: "_yoast_wpseo_title", description: "_yoast_wpseo_metadesc" },
-  { plugin: "Rank Math", title: "rank_math_title", description: "rank_math_description" },
+  { plugin: "Yoast SEO", title: "_yoast_wpseo_title", description: "_yoast_wpseo_metadesc", canonical: "_yoast_wpseo_canonical" },
+  { plugin: "Rank Math", title: "rank_math_title", description: "rank_math_description", canonical: "rank_math_canonical_url" },
 ];
 
 /** Checks the site and credentials. Never throws for expected problems. */
@@ -87,7 +87,11 @@ export async function verifyWordPressCredentials(input: {
         plugin: plugin.plugin,
         title: keys.includes(plugin.title) ? plugin.title : undefined,
         description: keys.includes(plugin.description) ? plugin.description : undefined,
+        canonical: keys.includes(plugin.canonical) ? plugin.canonical : undefined,
       };
+      if (!seoMeta.canonical) {
+        warnings.push(`${plugin.plugin}'s canonical URL field isn't available through the REST API, so canonical URLs set in Rankwell can't be sent to WordPress.`);
+      }
     } else {
       warnings.push(
         `No SEO plugin fields are available through the REST API, so the SEO title and meta description must be copied in by hand${input.postType === "posts" ? " (the meta description is sent as the excerpt)" : ""}.`,

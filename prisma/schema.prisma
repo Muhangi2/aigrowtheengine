@@ -639,6 +639,11 @@ model Page {
   scheduledAt         DateTime? @map("scheduled_at") @db.Timestamptz(3)
   publishedAt         DateTime? @map("published_at") @db.Timestamptz(3)
 
+  /// Canonical URL override, when this page should point search engines at
+  /// another URL (e.g. a near-duplicate of an original). NULL means the page
+  /// is its own canonical. Always on the website's domain.
+  canonicalUrl        String?   @map("canonical_url")
+
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

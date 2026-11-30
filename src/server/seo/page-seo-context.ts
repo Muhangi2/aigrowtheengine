@@ -4,8 +4,7 @@ import { getDb } from "@/lib/db";
 import { NotFoundError } from "@/lib/errors";
 import { extractEntities, type PageEntity } from "@/lib/entities/extract";
 import type { PageDocument } from "@/lib/pages/document";
-import { canonicalUrlFor } from "@/lib/quality/checks";
-import { hostOf } from "@/lib/quality/text";
+import { pageUrlFor } from "@/lib/seo/canonical";
 import { buildStructuredData, type StructuredDataBlock } from "@/lib/schema/structured-data";
 import { readStoredGeneration, type StoredGeneration } from "@/server/content/stored-version";
 import { versionToDocument } from "@/server/pages/version-document";
@@ -38,6 +37,8 @@ export type PageSeoContext = {
     templateInputs: Record<string, unknown> | null;
     primaryKeyword: string | null;
     publishedUrl: string | null;
+    /** Canonical override; null when the page is its own canonical. */
+    canonicalUrl: string | null;
   };
   entities: PageEntity[];
 };
@@ -94,6 +95,7 @@ export function toSeoContext(version: VersionWithPage): PageSeoContext {
     templateInputs: (opportunity?.templateInputs ?? null) as Record<string, unknown> | null,
     primaryKeyword: opportunity?.keywords[0]?.keyword.term ?? page.keyword?.term ?? null,
     publishedUrl: page.publishedUrl,
+    canonicalUrl: page.canonicalUrl,
   };
   return {
     document,
@@ -104,16 +106,9 @@ export function toSeoContext(version: VersionWithPage): PageSeoContext {
   };
 }
 
-/**
- * The URL the page lives at: its WordPress URL once live (permalinks can
- * differ from the slug), otherwise base URL + slug. A WordPress URL on
- * another host (a staging site) isn't the public URL, so it's ignored.
- */
+/** The URL the page lives at (see pageUrlFor). */
 export function pageSelfUrl(context: Pick<PageSeoContext, "document" | "website" | "page">): string {
-  const live = context.page.publishedUrl;
-  const host = live ? hostOf(live) : null;
-  if (live && host && (host === context.website.domain || host.endsWith(`.${context.website.domain}`))) return live;
-  return canonicalUrlFor(context.website.baseUrl, context.document.slug);
+  return pageUrlFor({ publishedUrl: context.page.publishedUrl, slug: context.document.slug }, context.website);
 }
 
 /** The page's structured data, built from its current content (see src/lib/schema). */

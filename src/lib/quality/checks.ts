@@ -1,5 +1,6 @@
 import { buildFaqJsonLd, documentWordCount, findPlaceholders } from "@/lib/pages/document";
 import { validateStructuredData } from "@/lib/schema/validate";
+import { canonicalUrlFor, isOnSite, resolveCanonical, sameUrl } from "@/lib/seo/canonical";
 import { detectClaims, detectResearchCitations } from "./claims";
 import { containment, repeatedParagraphs, shingles } from "./similarity";
 import {
@@ -142,11 +143,9 @@ export function checkHeadings({ document: d, page }: QualityInput): QualityCheck
 
 // --- 6. Canonical URL ------------------------------------------------------------------
 
-export function canonicalUrlFor(baseUrl: string, slug: string): string {
-  return `${baseUrl.replace(/\/+$/, "")}/${slug.trim()}`;
-}
+export { canonicalUrlFor };
 
-export function checkCanonical({ document: d, website, otherPages }: QualityInput): QualityCheck {
+export function checkCanonical({ document: d, website, page, otherPages, knownUrls }: QualityInput): QualityCheck {
   const findings: Finding[] = [];
   const canonical = canonicalUrlFor(website.baseUrl, d.slug);
   let url: URL | null = null;
@@ -166,7 +165,26 @@ export function checkCanonical({ document: d, website, otherPages }: QualityInpu
   if (clash) {
     findings.push(fail(`Another page ("${clash.title}") already uses the URL /${d.slug}.`, "Choose a unique slug so each page has its own canonical URL."));
   }
-  return check("canonical_url", "technical", "Canonical URL", findings, `${canonical}`);
+
+  // A canonical override: this page defers to another URL.
+  const selfUrl = page.url ?? canonical;
+  const resolved = resolveCanonical(selfUrl, page.canonicalUrl);
+  if (!resolved.isSelf) {
+    if (!isOnSite(resolved.url, website.domain)) {
+      findings.push(fail(`The canonical URL points to another website (${resolved.url}).`, "Point the canonical at a page on this website, or clear it."));
+    }
+    const target = otherPages.find((p) => p.url && sameUrl(p.url, resolved.url));
+    const targetCanonical = target?.canonicalUrl && target.url && !sameUrl(target.canonicalUrl, target.url) ? target.canonicalUrl : null;
+    if (target && targetCanonical && sameUrl(targetCanonical, selfUrl)) {
+      findings.push(fail(`This page and "${target.title}" point their canonicals at each other.`, "Pick one page as the original: clear the canonical on that one."));
+    } else if (target && targetCanonical) {
+      findings.push(fail(`The canonical target "${target.title}" itself points to ${targetCanonical}, making a chain.`, `Point this page straight at ${targetCanonical}.`));
+    } else if (!target && !knownUrls.some((k) => sameUrl(k.url, resolved.url)) && !sameUrl(resolved.url, website.baseUrl)) {
+      findings.push(warn(`The canonical URL ${resolved.url} isn't a page we know exists on the site.`, "Check the URL works and returns the original content."));
+    }
+  }
+  const passMessage = resolved.isSelf ? `${selfUrl}` : `Points to ${resolved.url}: search engines will index that URL instead of this page.`;
+  return check("canonical_url", "technical", "Canonical URL", findings, passMessage);
 }
 
 // --- 7. JSON-LD ----------------------------------------------------------------------------
@@ -224,13 +242,21 @@ export function checkBusinessInformation({ document: d, website, page }: Quality
 
 // --- 9. Duplicate content ---------------------------------------------------------------
 
-export function checkDuplicates({ document: d, otherPages }: QualityInput): QualityCheck {
+export function checkDuplicates({ document: d, website, page, otherPages }: QualityInput): QualityCheck {
   const findings: Finding[] = [];
   const mine = shingles(documentText(d));
   const similar: { title: string; score: number }[] = [];
+  const selfUrl = page.url ?? canonicalUrlFor(website.baseUrl, d.slug);
+  const myCanonical = resolveCanonical(selfUrl, page.canonicalUrl);
+  // Two pages already consolidated by a canonical (either direction) are an intended duplicate.
+  const consolidated = (other: QualityInput["otherPages"][number]) =>
+    Boolean(
+      (other.url && !myCanonical.isSelf && sameUrl(myCanonical.url, other.url)) ||
+        (other.url && other.canonicalUrl && !sameUrl(other.canonicalUrl, other.url) && sameUrl(other.canonicalUrl, selfUrl)),
+    );
   for (const other of otherPages) {
     const score = containment(mine, shingles(other.text));
-    if (score >= 0.45) similar.push({ title: other.title, score });
+    if (score >= 0.45 && !consolidated(other)) similar.push({ title: other.title, score });
     if (other.seoTitle && other.seoTitle.trim().toLowerCase() === d.seoTitle.trim().toLowerCase()) {
       findings.push(fail(`"${other.title}" has the same SEO title.`, "Give each page a unique title."));
     }
@@ -241,7 +267,13 @@ export function checkDuplicates({ document: d, otherPages }: QualityInput): Qual
   similar.sort((a, b) => b.score - a.score);
   const details = similar.map((s) => `${Math.round(s.score * 100)}% overlap with "${s.title}"`);
   if (similar.some((s) => s.score >= 0.75)) {
-    findings.push(fail("This page is a near-duplicate of another page on the site.", "Rewrite it with substantially unique content. Pages that only swap a place or service name can be treated as doorway pages.", details));
+    findings.push(
+      fail(
+        "This page is a near-duplicate of another page on the site.",
+        "Rewrite it with substantially unique content, or, if both pages must exist, point this page's canonical URL at the original. Pages that only swap a place or service name can be treated as doorway pages.",
+        details,
+      ),
+    );
   } else if (similar.length) {
     findings.push(warn("This page overlaps heavily with another page on the site.", "Make the overlapping passages specific to this page's topic.", details));
   }

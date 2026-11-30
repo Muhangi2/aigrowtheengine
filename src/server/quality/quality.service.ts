@@ -9,7 +9,8 @@ import { runQualityChecks, type QualityInput, type QualityReport, type ReviewSta
 import { documentText } from "@/lib/quality/text";
 import { authorize } from "@/server/auth/authorize";
 import type { AuthContext } from "@/server/auth/types";
-import { pageStructuredData, seoVersionInclude, toSeoContext } from "@/server/seo/page-seo-context";
+import { pageUrlFor } from "@/lib/seo/canonical";
+import { pageSelfUrl, pageStructuredData, seoVersionInclude, toSeoContext } from "@/server/seo/page-seo-context";
 import { versionToDocument } from "@/server/pages/version-document";
 
 /**
@@ -39,7 +40,7 @@ export async function buildQualityInput(organizationId: string, versionId: strin
   const [otherPages, published, planned] = await Promise.all([
     db.page.findMany({
       where: { organizationId, websiteId: website.id, id: { not: page.id }, currentVersionId: { not: null } },
-      select: { id: true, title: true, currentVersion: true },
+      select: { id: true, title: true, publishedUrl: true, canonicalUrl: true, currentVersion: true },
       take: 300,
     }),
     db.page.findMany({
@@ -72,6 +73,8 @@ export async function buildQualityInput(organizationId: string, versionId: strin
       templateKey,
       templateInputs: seo.page.templateInputs,
       primaryKeyword: seo.page.primaryKeyword,
+      url: pageSelfUrl(seo),
+      canonicalUrl: seo.page.canonicalUrl,
       minWords: templateKey === "comparison" ? 1000 : templateKey === "use-case" ? 800 : 700,
     },
     internalLinks: stored?.internalLinks ?? [],
@@ -90,6 +93,8 @@ export async function buildQualityInput(organizationId: string, versionId: strin
           seoTitle: p.currentVersion!.metaTitle,
           metaDescription: p.currentVersion!.metaDescription,
           text: documentText(doc),
+          url: pageUrlFor({ publishedUrl: p.publishedUrl, slug: p.currentVersion!.slug }, website),
+          canonicalUrl: p.canonicalUrl,
         };
       }),
   };
