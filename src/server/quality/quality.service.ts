@@ -9,7 +9,7 @@ import { runQualityChecks, type QualityInput, type QualityReport, type ReviewSta
 import { documentText } from "@/lib/quality/text";
 import { authorize } from "@/server/auth/authorize";
 import type { AuthContext } from "@/server/auth/types";
-import { readStoredGeneration } from "@/server/content/stored-version";
+import { pageStructuredData, seoVersionInclude, toSeoContext } from "@/server/seo/page-seo-context";
 import { versionToDocument } from "@/server/pages/version-document";
 
 /**
@@ -28,31 +28,13 @@ const STATUS_MAP: Record<ReviewStatus, QualityStatus> = {
 /** Gathers everything the checks need. Scoped to the organisation. */
 export async function buildQualityInput(organizationId: string, versionId: string): Promise<QualityInput> {
   const db = getDb();
-  const version = await db.pageVersion.findFirst({
-    where: { id: versionId, organizationId },
-    include: {
-      page: {
-        include: {
-          website: true,
-          keyword: { select: { term: true } },
-          opportunities: {
-            take: 1,
-            select: {
-              templateKey: true,
-              templateInputs: true,
-              keywords: { where: { isPrimary: true }, select: { keyword: { select: { term: true } } } },
-            },
-          },
-        },
-      },
-    },
-  });
+  const version = await db.pageVersion.findFirst({ where: { id: versionId, organizationId }, include: seoVersionInclude });
   if (!version) throw new NotFoundError("Page version");
   const { page } = version;
   const website = page.website;
-  const opportunity = page.opportunities[0];
-  const stored = readStoredGeneration(version.outline);
-  const templateKey = opportunity?.templateKey ?? page.templateKey;
+  const seo = toSeoContext(version);
+  const stored = seo.stored;
+  const templateKey = seo.page.templateKey;
 
   const [otherPages, published, planned] = await Promise.all([
     db.page.findMany({
@@ -78,7 +60,7 @@ export async function buildQualityInput(organizationId: string, versionId: strin
   });
 
   return {
-    document: versionToDocument(version),
+    document: seo.document,
     website: {
       name: website.name,
       baseUrl: website.baseUrl,
@@ -88,12 +70,13 @@ export async function buildQualityInput(organizationId: string, versionId: strin
     },
     page: {
       templateKey,
-      templateInputs: (opportunity?.templateInputs ?? null) as Record<string, unknown> | null,
-      primaryKeyword: opportunity?.keywords[0]?.keyword.term ?? page.keyword?.term ?? null,
+      templateInputs: seo.page.templateInputs,
+      primaryKeyword: seo.page.primaryKeyword,
       minWords: templateKey === "comparison" ? 1000 : templateKey === "use-case" ? 800 : 700,
     },
     internalLinks: stored?.internalLinks ?? [],
-    structuredData: stored?.structuredData ?? [],
+    // Built from the current content, so it's what publishing will send.
+    structuredData: pageStructuredData(seo),
     sources: stored?.sources ?? [],
     knownUrls: [...published.map((p) => ({ url: p.publishedUrl!, title: p.title })), ...plannedUrls],
     otherPages: otherPages

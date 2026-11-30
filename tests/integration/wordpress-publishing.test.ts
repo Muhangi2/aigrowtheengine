@@ -156,6 +156,8 @@ describe("publishing", () => {
     expect(post).toMatchObject({ type: "pages", status: "publish", slug: "emergency-plumbing-austin", title: "Emergency Plumbing in Austin" });
     expect(post.content).toContain("<h2>Part 1 for Austin</h2>");
     expect(post.content).toContain('<script type="application/ld+json">'); // the user may post JSON-LD
+    expect(post.content).toContain('"@type":"WebPage"'); // structured data is built from the page, not just the AI's
+    expect(post.content).toContain('"@type":"BreadcrumbList"');
     expect(post.content).toContain(`aige:page=${t.page.id}`);
 
     const page = await pageRow(t.page.id);

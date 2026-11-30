@@ -29,7 +29,7 @@ import { RerunChecksButton } from "./_components/rerun-checks-button";
 import { ReviewActions } from "./_components/review-actions";
 import { VersionHistory } from "./_components/version-history";
 import { EntitiesCard } from "@/components/seo/entities-card";
-import { loadPageSeoContext } from "@/server/seo/page-seo-context";
+import { loadPageSeoContext, pageStructuredData } from "@/server/seo/page-seo-context";
 
 export const metadata: Metadata = { title: "Page" };
 
@@ -49,6 +49,7 @@ export default async function PageView({ params, searchParams }: PageProps<"/das
   const quality = version ? readQualityReport(version.qualityReport) : null;
   const publishing = await getPublishingStatus(ctx, page.id);
   const seo = version ? await loadPageSeoContext(ctx.organizationId, version.id) : null;
+  const structuredData = seo ? pageStructuredData(seo) : [];
   const links = version ? await getPageLinks(ctx, page.id) : null;
   const performance = page.publishedUrl && can(ctx, "analytics:view") ? await getPagePerformance(ctx, page.id) : null;
   type RawLink = NonNullable<typeof links>["applied"][number] & { linkable?: boolean };
@@ -182,16 +183,22 @@ export default async function PageView({ params, searchParams }: PageProps<"/das
 
             {seo && <EntitiesCard entities={seo.entities} />}
 
-            {stored && stored.structuredData.length > 0 && (
+            {structuredData.length > 0 && (
               <Card>
                 <CardHeader>
                   <CardTitle>Structured data</CardTitle>
-                  <CardDescription>JSON-LD to add to the page when it&apos;s published.</CardDescription>
+                  <CardDescription>
+                    JSON-LD sent with the page when it&apos;s published. Built from the page content, business profile and entities, so it
+                    always matches the page.
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {stored.structuredData.map((item, i) => (
+                  {structuredData.map((item, i) => (
                     <details key={i} className="rounded-lg border">
-                      <summary className="cursor-pointer px-3 py-2 text-sm font-medium">{item.type}</summary>
+                      <summary className="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm font-medium">
+                        {item.type}
+                        <span className="text-xs font-normal text-muted-foreground">{item.origin === "built" ? "Built from page" : "Written by AI"}</span>
+                      </summary>
                       <pre className="overflow-x-auto border-t bg-muted/40 p-3 text-xs">{JSON.stringify(item.jsonLd, null, 2)}</pre>
                     </details>
                   ))}

@@ -7,7 +7,7 @@ import type { ContentBrief } from "../brief";
  * version is saved with every generated page version, so results can be
  * traced to the prompt that produced them.
  */
-export const PROMPT_VERSION = "page-generation@2";
+export const PROMPT_VERSION = "page-generation@3";
 
 export const PAGE_GENERATION_INSTRUCTIONS = `You are a senior SEO content writer. You write one web page at a time for a business's website, from a structured brief. The business can be of any size and in any industry, local or global.
 
@@ -39,7 +39,7 @@ export const PAGE_GENERATION_INSTRUCTIONS = `You are a senior SEO content writer
 
 ## Links and structured data
 - internalLinks: suggest up to 5, choosing only from internalLinkCandidates where genuinely relevant. Use descriptive anchor text.
-- structuredData: add JSON-LD where it applies (FAQPage when there are FAQs; Service or LocalBusiness for service and local pages). Each jsonLd value must be a valid JSON object string with "@context": "https://schema.org", using only facts from the brief. Omit any property you don't have a fact for.`;
+- structuredData: Organization, WebSite, WebPage, BreadcrumbList, Service and FAQPage markup is built automatically from the page, so don't return those types. Only add LocalBusiness (when business.approvedFacts include an address), Product or Article markup when the brief has the facts for it; otherwise return an empty array. Each jsonLd value must be a valid JSON object string with "@context": "https://schema.org", using only facts from the brief. Omit any property you don't have a fact for.`;
 
 /** The user-turn input: the brief as JSON, so data and instructions stay separate. */
 export function buildPageGenerationInput(brief: ContentBrief): string {

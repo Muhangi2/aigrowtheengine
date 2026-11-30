@@ -1,4 +1,5 @@
 import { buildFaqJsonLd, documentWordCount, findPlaceholders } from "@/lib/pages/document";
+import { validateStructuredData } from "@/lib/schema/validate";
 import { detectClaims, detectResearchCitations } from "./claims";
 import { containment, repeatedParagraphs, shingles } from "./similarity";
 import {
@@ -170,44 +171,17 @@ export function checkCanonical({ document: d, website, otherPages }: QualityInpu
 
 // --- 7. JSON-LD ----------------------------------------------------------------------------
 
-const REQUIRED_PROPS: Record<string, string[]> = {
-  FAQPage: ["mainEntity"],
-  Service: ["name"],
-  LocalBusiness: ["name"],
-  Product: ["name"],
-  Article: ["headline"],
-  BreadcrumbList: ["itemListElement"],
-};
-
-export function checkJsonLd({ document: d, structuredData }: QualityInput): QualityCheck {
-  const findings: Finding[] = [];
-  for (const item of structuredData) {
-    const ld = item.jsonLd;
-    const type = String(ld["@type"] ?? item.type);
-    if (ld["@context"] !== "https://schema.org" && ld["@context"] !== "http://schema.org") {
-      findings.push(fail(`${type}: "@context" must be https://schema.org.`, "Set @context to https://schema.org."));
-    }
-    if (!ld["@type"]) findings.push(fail(`${item.type}: missing "@type".`, "Every JSON-LD block needs an @type."));
-    const missing = (REQUIRED_PROPS[type] ?? []).filter((prop) => ld[prop] === undefined || ld[prop] === "" || (Array.isArray(ld[prop]) && (ld[prop] as unknown[]).length === 0));
-    if (missing.length) findings.push(fail(`${type}: missing ${missing.join(", ")}.`, `Add the required ${type} properties.`));
-
-    if (type === "FAQPage" && Array.isArray(ld.mainEntity)) {
-      // Google requires FAQ markup to match questions visible on the page.
-      const visible = new Set(d.faqs.map((f) => f.question.trim().toLowerCase()));
-      const marked = (ld.mainEntity as { name?: unknown; acceptedAnswer?: { text?: unknown } }[]).map((q) => String(q?.name ?? "").trim().toLowerCase());
-      const notVisible = marked.filter((q) => q && !visible.has(q));
-      if (notVisible.length) findings.push(fail("FAQPage markup includes questions that aren't on the page.", "Rebuild the FAQ markup from the visible FAQs (saving the page in the editor does this)."));
-      const noAnswer = (ld.mainEntity as { acceptedAnswer?: { text?: unknown } }[]).filter((q) => !q?.acceptedAnswer?.text).length;
-      if (noAnswer) findings.push(fail(`${noAnswer} FAQ question(s) in the markup have no answer.`, "Each Question needs acceptedAnswer.text."));
-    }
-  }
+export function checkJsonLd({ document: d, website, structuredData }: QualityInput): QualityCheck {
+  const issues = validateStructuredData(structuredData, { domain: website.domain, faqs: d.faqs });
+  const findings: Finding[] = issues.map((i) => (i.severity === "fail" ? fail(i.message, i.suggestion) : warn(i.message, i.suggestion)));
   if (d.faqs.length > 0 && !structuredData.some((s) => (s.jsonLd["@type"] ?? s.type) === "FAQPage")) {
     findings.push(warn("The page has FAQs but no FAQPage structured data.", "Save the page in the editor to generate FAQPage markup from the FAQs."));
   }
   if (structuredData.length === 0 && d.faqs.length === 0) {
     findings.push(warn("The page has no structured data.", "Add Service or LocalBusiness markup where it applies."));
   }
-  return check("json_ld", "technical", "Structured data (JSON-LD)", findings, `${structuredData.length} valid JSON-LD block(s).`);
+  const types = [...new Set(structuredData.map((s) => String(s.jsonLd["@type"] ?? s.type)))];
+  return check("json_ld", "technical", "Structured data (JSON-LD)", findings, `${structuredData.length} valid JSON-LD block(s)${types.length ? `: ${types.join(", ")}` : ""}.`);
 }
 
 // --- 8. Required business information ---------------------------------------------------

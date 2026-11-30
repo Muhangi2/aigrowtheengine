@@ -10,10 +10,9 @@ import { pagePublishRequested } from "@/inngest/events";
 import { recordAuditEvent, recordSystemAuditEvent } from "@/server/audit/audit.service";
 import { authorize } from "@/server/auth/authorize";
 import type { AuthContext } from "@/server/auth/types";
-import { readStoredGeneration } from "@/server/content/stored-version";
 import { assertTransition, lockPage, markPagePublishFailed } from "@/server/pages/page-lifecycle.service";
 import { assertPublishable } from "@/server/pages/publish-policy";
-import { versionToDocument } from "@/server/pages/version-document";
+import { loadPageSeoContext, pageStructuredData } from "@/server/seo/page-seo-context";
 import { evaluateVersionQuality } from "@/server/quality/quality.service";
 import { recordPagePublished } from "@/server/usage/usage.service";
 import { enqueueWorkflow, toWorkflowRunDto } from "@/server/workflows/workflow-run.service";
@@ -133,8 +132,8 @@ export async function loadPublishContext(organizationId: string, pageId: string,
   const config = credential.config as { postType: WordPressPostType; canPostStructuredData: boolean; seoMeta: { title?: string; description?: string }; siteUrl: string };
 
   const version = page.currentVersion;
-  const doc = versionToDocument(version);
-  const stored = readStoredGeneration(version.outline);
+  const seo = await loadPageSeoContext(organizationId, versionId);
+  const doc = seo.document;
   const postType = (page.externalPostType as WordPressPostType | null) ?? config.postType;
 
   const meta: Record<string, string> = {};
@@ -147,7 +146,8 @@ export async function loadPublishContext(organizationId: string, pageId: string,
     content: documentToWordPressHtml(doc, {
       pageId: page.id,
       // Only send JSON-LD if WordPress will keep it; otherwise it would show as text.
-      structuredData: config.canPostStructuredData ? (stored?.structuredData ?? []).map((s) => s.jsonLd) : [],
+      // Built from the current content, so the markup always matches the page.
+      structuredData: config.canPostStructuredData ? pageStructuredData(seo).map((s) => s.jsonLd) : [],
     }),
     ...(postType === "posts" ? { excerpt: doc.metaDescription } : {}),
     ...(Object.keys(meta).length ? { meta } : {}),

@@ -4,6 +4,9 @@ import { getDb } from "@/lib/db";
 import { NotFoundError } from "@/lib/errors";
 import { extractEntities, type PageEntity } from "@/lib/entities/extract";
 import type { PageDocument } from "@/lib/pages/document";
+import { canonicalUrlFor } from "@/lib/quality/checks";
+import { hostOf } from "@/lib/quality/text";
+import { buildStructuredData, type StructuredDataBlock } from "@/lib/schema/structured-data";
 import { readStoredGeneration, type StoredGeneration } from "@/server/content/stored-version";
 import { versionToDocument } from "@/server/pages/version-document";
 
@@ -99,4 +102,28 @@ export function toSeoContext(version: VersionWithPage): PageSeoContext {
     page: pageInfo,
     entities: extractEntities({ document, website, page: pageInfo }),
   };
+}
+
+/**
+ * The URL the page lives at: its WordPress URL once live (permalinks can
+ * differ from the slug), otherwise base URL + slug. A WordPress URL on
+ * another host (a staging site) isn't the public URL, so it's ignored.
+ */
+export function pageSelfUrl(context: Pick<PageSeoContext, "document" | "website" | "page">): string {
+  const live = context.page.publishedUrl;
+  const host = live ? hostOf(live) : null;
+  if (live && host && (host === context.website.domain || host.endsWith(`.${context.website.domain}`))) return live;
+  return canonicalUrlFor(context.website.baseUrl, context.document.slug);
+}
+
+/** The page's structured data, built from its current content (see src/lib/schema). */
+export function pageStructuredData(context: PageSeoContext): StructuredDataBlock[] {
+  return buildStructuredData({
+    document: context.document,
+    website: context.website,
+    page: context.page,
+    entities: context.entities,
+    canonicalUrl: pageSelfUrl(context),
+    aiBlocks: context.stored?.structuredData ?? [],
+  });
 }
