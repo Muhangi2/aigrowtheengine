@@ -18,11 +18,13 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { Logo } from "@/components/shared/logo";
+import { GrainGradient } from "@/components/brand/grain-gradient";
+import { ArrowRightIcon } from "@/components/icons";
 import { dashboardNav, findNavItem } from "@/config/navigation";
 
 export function AppSidebar() {
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -40,7 +42,7 @@ export function AppSidebar() {
             appearance={{
               elements: {
                 rootBox: "w-full",
-                organizationSwitcherTrigger: "w-full justify-between rounded-lg border px-2 py-1.5",
+                organizationSwitcherTrigger: "w-full justify-between rounded-xl border bg-background px-2.5 py-2 shadow-xs",
               },
             }}
           />
@@ -56,11 +58,19 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter>
-        <div className="flex items-center gap-2 rounded-lg border bg-background/60 px-2.5 py-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-          <span className="size-1.5 rounded-full bg-primary" aria-hidden />
-          Early access
-          <span className="ml-auto font-mono text-[10px]">v0.1</span>
-        </div>
+        <GrainGradient flip className="rounded-xl p-3.5 text-neutral-950 group-data-[collapsible=icon]:hidden">
+          <p className="font-mono text-[10px] tracking-[0.16em] text-neutral-900/70 uppercase">Rankwell · v0.1</p>
+          <p className="mt-6 text-sm leading-snug font-medium">
+            Your next page is <em className="font-serif text-base font-normal">one click</em> away.
+          </p>
+          <Link
+            href="/dashboard/opportunities"
+            className="mt-3 inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1 text-xs font-medium ring-1 ring-black/5 backdrop-blur-md transition hover:bg-white"
+          >
+            Find opportunities
+            <ArrowRightIcon className="size-3" weight="bold" aria-hidden />
+          </Link>
+        </GrainGradient>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

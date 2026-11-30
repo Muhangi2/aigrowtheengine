@@ -19,7 +19,7 @@ import { findNavItem } from "@/config/navigation";
 
 export function AppHeader() {
   return (
-    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
+    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/75 px-4 backdrop-blur-xl md:rounded-t-2xl sm:px-6">
       <SidebarTrigger className="-ml-1" />
       <Separator orientation="vertical" className="mr-2 h-4" />
       <Suspense fallback={<span className="text-sm text-muted-foreground">Dashboard</span>}>

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { CircleCheckIcon, CircleIcon } from "@/components/icons";
+import { ArrowRightIcon, CheckIcon } from "@/components/icons";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 type Step = { label: string; done: boolean; href?: string };
 
@@ -13,34 +14,65 @@ export function GettingStarted({ clients, websites }: { clients: number; website
     { label: "Connect WordPress (coming soon)", done: false },
     { label: "Connect Google Search Console (coming soon)", done: false },
   ];
-  const remaining = steps.filter((s) => !s.done).length;
+  const doneCount = steps.filter((s) => s.done).length;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Getting started</CardTitle>
         <CardDescription>
-          {remaining === 0 ? "All set." : `${steps.length - remaining} of ${steps.length} steps done.`}
+          {doneCount === steps.length ? "All set." : `${doneCount} of ${steps.length} steps done.`}
         </CardDescription>
+        <div
+          className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-label="Setup progress"
+          aria-valuemin={0}
+          aria-valuemax={steps.length}
+          aria-valuenow={doneCount}
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-500"
+            style={{ width: `${(doneCount / steps.length) * 100}%` }}
+          />
+        </div>
       </CardHeader>
       <CardContent>
-        <ol className="space-y-3 text-sm">
-          {steps.map((step) => (
-            <li key={step.label} className="flex items-center gap-3">
-              {step.done ? (
-                <CircleCheckIcon className="size-4 shrink-0 text-primary" aria-label="Done" />
-              ) : (
-                <CircleIcon className="size-4 shrink-0 text-muted-foreground" aria-label="Not done" />
-              )}
-              {step.done || !step.href ? (
-                <span className={step.done ? "text-muted-foreground line-through" : undefined}>{step.label}</span>
-              ) : (
-                <Link href={step.href} className="font-medium underline-offset-4 hover:underline">
+        <ol className="space-y-1">
+          {steps.map((step, i) => {
+            const content = (
+              <>
+                <span
+                  className={cn(
+                    "flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-[10px]",
+                    step.done ? "bg-primary text-primary-foreground" : "border bg-background text-muted-foreground",
+                  )}
+                >
+                  {step.done ? <CheckIcon className="size-3" weight="bold" aria-label="Done" /> : i + 1}
+                </span>
+                <span className={cn("flex-1 text-sm", step.done && "text-muted-foreground line-through")}>
                   {step.label}
-                </Link>
-              )}
-            </li>
-          ))}
+                </span>
+                {!step.done && step.href && (
+                  <ArrowRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                )}
+              </>
+            );
+            return (
+              <li key={step.label}>
+                {step.done || !step.href ? (
+                  <div className="flex items-center gap-3 rounded-xl px-2 py-2">{content}</div>
+                ) : (
+                  <Link
+                    href={step.href}
+                    className="group flex items-center gap-3 rounded-xl px-2 py-2 font-medium transition-colors hover:bg-muted"
+                  >
+                    {content}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
         </ol>
       </CardContent>
     </Card>
