@@ -65,7 +65,7 @@ export async function completeGoogleConnect(ctx: AuthContext, input: { code: str
     throw new ValidationError("Search Console access wasn't granted. Connect again and allow access to Search Console data.");
   }
   if (!tokens.refreshToken) {
-    throw new ValidationError("Google didn't provide long-term access. Remove AI Growth Engine from your Google account's third-party access, then connect again.");
+    throw new ValidationError("Google didn't provide long-term access. Remove Rankwell from your Google account's third-party access, then connect again.");
   }
 
   const { ciphertext, keyVersion } = encryptSecret({ refreshToken: tokens.refreshToken } satisfies Secret, credentialContext(ctx.organizationId, website.id, PROVIDER));

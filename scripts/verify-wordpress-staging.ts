@@ -126,7 +126,7 @@ async function main() {
     await db.pageVersion.update({ where: { id: version.id }, data: { slug: foreignSlug } });
     await db.page.update({ where: { id: page.id }, data: { externalId: null } });
     const conflict = await publish("publish").then(() => null, (e: Error) => e);
-    check(conflict?.name === "WordPressError" && /wasn't created by AI Growth Engine/.test(conflict.message), "Refused to overwrite a page it didn't create");
+    check(conflict?.name === "WordPressError" && /wasn't created by Rankwell/.test(conflict.message), "Refused to overwrite a page it didn't create");
     check((await client.get("pages", foreign.id)).content?.raw === "<p>Mine</p>", "The other page is untouched");
   } finally {
     await db.organization.delete({ where: { id: org.id } });

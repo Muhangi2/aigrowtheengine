@@ -7,32 +7,27 @@ import {
   CircleCheckIcon,
   ClockCounterClockwiseIcon,
   FileTextIcon,
-  GaugeIcon,
   GlobeIcon,
   GoogleLogoIcon,
   LightbulbIcon,
   LinkIcon,
-  ListChecksIcon,
   LockKeyIcon,
   MapPinIcon,
   PlusIcon,
-  SealCheckIcon,
-  SearchIcon,
-  SendIcon,
   ShieldCheckIcon,
   SparklesIcon,
-  StackIcon,
-  TargetIcon,
   TreeStructureIcon,
   UsersFourIcon,
   WandSparklesIcon,
   type AppIcon,
 } from "@/components/icons";
+import { GrainGradient } from "@/components/brand/grain-gradient";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ProductPreview } from "./_components/product-preview";
 import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
+import { WorkflowTabs } from "./_components/workflow-tabs";
 
 export default function HomePage() {
   return (
@@ -44,7 +39,7 @@ export default function HomePage() {
         <Workflow />
         <Features />
         <QualitySection />
-        <GlobalSection />
+        <Numbers />
         <Faq />
         <FinalCta />
       </main>
@@ -57,56 +52,49 @@ export default function HomePage() {
 /* Building blocks                                                     */
 /* ------------------------------------------------------------------ */
 
-function Section({
-  id,
-  className,
-  children,
-}: {
-  id?: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
+function Section({ id, className, children }: { id?: string; className?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className={cn("scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28", className)}>
+    <section id={id} className={cn("scroll-mt-20 px-4 py-24 sm:px-6 sm:py-32", className)}>
       <div className="mx-auto w-full max-w-6xl">{children}</div>
     </section>
   );
 }
 
-function Eyebrow({ icon: Icon, children }: { icon: AppIcon; children: React.ReactNode }) {
+function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-      <Icon className="size-4" weight="duotone" aria-hidden />
+    <span
+      className={cn(
+        "inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase",
+        className,
+      )}
+    >
+      <span aria-hidden className="h-px w-6 bg-current opacity-60" />
       {children}
     </span>
   );
 }
 
+/** Serif italic accent for a word or two inside a headline. */
+function Accent({ children }: { children: React.ReactNode }) {
+  return <em className="font-serif font-normal tracking-[-0.01em] italic">{children}</em>;
+}
+
 function SectionHeading({
   eyebrow,
-  icon,
   title,
   description,
-  align = "center",
+  className,
 }: {
   eyebrow: string;
-  icon: AppIcon;
   title: React.ReactNode;
-  description: string;
-  align?: "center" | "left";
+  description?: string;
+  className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex max-w-2xl flex-col gap-4",
-        align === "center" && "mx-auto items-center text-center",
-      )}
-    >
-      <Eyebrow icon={icon}>{eyebrow}</Eyebrow>
-      <h2 className="text-3xl font-semibold text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
-        {title}
-      </h2>
-      <p className="text-lg text-pretty text-muted-foreground">{description}</p>
+    <div className={cn("flex max-w-2xl flex-col gap-5", className)}>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 className="text-[2.1rem] leading-[1.08] font-medium tracking-[-0.035em] text-balance sm:text-5xl">{title}</h2>
+      {description && <p className="max-w-xl text-lg text-pretty text-muted-foreground">{description}</p>}
     </div>
   );
 }
@@ -117,76 +105,69 @@ function SectionHeading({
 
 function Hero() {
   return (
-    <section id="product" className="relative scroll-mt-20 px-4 pt-16 pb-24 sm:px-6 sm:pt-24 sm:pb-32">
-      <div aria-hidden className="bg-grid absolute inset-0 -z-10 opacity-70" />
-      <div
-        aria-hidden
-        className="absolute inset-x-0 -top-40 -z-10 mx-auto h-[480px] max-w-4xl bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklch,var(--brand-2)_22%,transparent),transparent)] blur-3xl"
-      />
+    <section id="product" className="scroll-mt-20 px-4 pt-16 sm:px-6 sm:pt-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <Link
+              href="/sign-up"
+              className="group inline-flex items-center gap-2 rounded-full border bg-card py-1 pr-3 pl-1 text-[13px] transition-colors hover:border-foreground/25"
+            >
+              <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-medium text-background">New</span>
+              <span className="text-muted-foreground">WordPress publishing & Search Console analytics</span>
+              <ArrowRightIcon
+                className="size-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                aria-hidden
+              />
+            </Link>
 
-      <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-        <Link
-          href="/sign-up"
-          className="group inline-flex items-center gap-2 rounded-full border bg-background/70 py-1 pr-3 pl-1 text-sm shadow-xs backdrop-blur transition-colors hover:border-primary/40"
-        >
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-            New
-          </span>
-          <span className="text-muted-foreground">
-            WordPress publishing & Search Console analytics
-          </span>
-          <ArrowRightIcon
-            className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-            aria-hidden
-          />
-        </Link>
+            <h1 className="mt-8 text-[3rem] leading-[0.98] font-medium tracking-[-0.045em] text-balance sm:text-7xl lg:text-[5.5rem]">
+              Turn keyword research into pages that <Accent>rank</Accent>.
+            </h1>
+          </div>
 
-        <h1 className="mt-8 text-[2.75rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-6xl lg:text-7xl">
-          Turn keyword research into{" "}
-          <span className="text-gradient">pages that rank</span>
-        </h1>
-
-        <p className="mt-6 max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
-          The AI content engine for SEO agencies. Find the pages worth building,
-          generate them on-brand, check every one for quality and publish to
-          your clients&apos; sites — from a single workspace.
-        </p>
-
-        <div className="mt-10 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
-          <Button
-            size="lg"
-            className="h-11 w-full px-5 text-[0.95rem] shadow-lg shadow-primary/25 sm:w-auto"
-            render={<Link href="/sign-up" />}
-            nativeButton={false}
-          >
-            Start building pages
-            <ArrowRightIcon data-icon="inline-end" weight="bold" />
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            className="h-11 w-full px-5 text-[0.95rem] sm:w-auto"
-            render={<Link href="/dashboard" />}
-            nativeButton={false}
-          >
-            Open dashboard
-          </Button>
+          <div className="flex flex-col gap-8 lg:col-span-4 lg:pb-3">
+            <p className="text-lg text-pretty text-muted-foreground">
+              AI SEO pages for any business — local or global, in any industry — and for the agencies that serve
+              them. Find the pages worth building, generate them on-brand, check every one and publish to your site.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                size="lg"
+                className="h-11 rounded-full px-5 text-[0.95rem]"
+                render={<Link href="/sign-up" />}
+                nativeButton={false}
+              >
+                Get started
+                <ArrowRightIcon data-icon="inline-end" weight="bold" />
+              </Button>
+              <Button
+                size="lg"
+                variant="ghost"
+                className="h-11 rounded-full px-4 text-[0.95rem]"
+                render={<Link href="/dashboard" />}
+                nativeButton={false}
+              >
+                Open dashboard
+              </Button>
+            </div>
+          </div>
         </div>
 
-        <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-          {["Human review before anything goes live", "Role-based team access", "Works with WordPress"].map(
+        <GrainGradient className="mt-14 rounded-[1.75rem] px-4 pt-10 sm:mt-20 sm:px-10 sm:pt-16 lg:px-16 lg:pt-20">
+          <ProductPreview />
+        </GrainGradient>
+
+        <ul className="mt-8 grid gap-3 text-sm text-muted-foreground sm:grid-cols-3">
+          {["Human review before anything goes live", "Role-based team access", "Publishes straight to WordPress"].map(
             (item) => (
-              <li key={item} className="flex items-center gap-1.5">
-                <CircleCheckIcon className="size-4 text-primary" weight="fill" aria-hidden />
+              <li key={item} className="flex items-center gap-2">
+                <CircleCheckIcon className="size-4 text-foreground" weight="fill" aria-hidden />
                 {item}
               </li>
             ),
           )}
         </ul>
-      </div>
-
-      <div className="mt-16 sm:mt-20">
-        <ProductPreview />
       </div>
     </section>
   );
@@ -199,22 +180,20 @@ function Hero() {
 function Integrations() {
   const items: { icon: AppIcon; label: string }[] = [
     { icon: GlobeIcon, label: "WordPress" },
-    { icon: GoogleLogoIcon, label: "Google Search Console" },
+    { icon: GoogleLogoIcon, label: "Search Console" },
     { icon: SparklesIcon, label: "OpenAI" },
-    { icon: FileTextIcon, label: "CSV keyword import" },
-    { icon: ShieldCheckIcon, label: "Secure team sign-in" },
+    { icon: FileTextIcon, label: "CSV import" },
+    { icon: ShieldCheckIcon, label: "Secure sign-in" },
     { icon: TreeStructureIcon, label: "JSON-LD schema" },
   ];
   return (
-    <section aria-label="Integrations" className="border-y bg-muted/30 px-4 py-10 sm:px-6">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 lg:flex-row lg:justify-between">
-        <p className="shrink-0 text-sm font-medium text-muted-foreground">
-          Plugs into the stack your agency already runs
-        </p>
-        <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+    <section aria-label="Integrations" className="mt-24 border-y px-4 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 py-8 lg:flex-row lg:items-center lg:justify-between">
+        <Eyebrow>Plugs into the tools you already use</Eyebrow>
+        <ul className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3 lg:flex lg:gap-10">
           {items.map(({ icon: Icon, label }) => (
-            <li key={label} className="flex items-center gap-2 text-sm font-medium text-foreground/70">
-              <Icon className="size-5" weight="duotone" aria-hidden />
+            <li key={label} className="flex items-center gap-2 text-[15px] font-medium tracking-tight text-foreground/75">
+              <Icon className="size-5" aria-hidden />
               {label}
             </li>
           ))}
@@ -228,65 +207,32 @@ function Integrations() {
 /* Workflow                                                            */
 /* ------------------------------------------------------------------ */
 
-const steps: { icon: AppIcon; title: string; body: string }[] = [
-  {
-    icon: SearchIcon,
-    title: "Research",
-    body: "Import keywords from CSV or add them by hand. Intent, volume and difficulty stay attached to every client website.",
-  },
-  {
-    icon: TargetIcon,
-    title: "Prioritise",
-    body: "Combine services, locations and use cases into opportunities, scored so your team always works on the highest-impact pages first.",
-  },
-  {
-    icon: WandSparklesIcon,
-    title: "Generate",
-    body: "AI drafts complete pages from proven templates, using each client's brand voice, services and business details.",
-  },
-  {
-    icon: SendIcon,
-    title: "Publish & measure",
-    body: "Approve, publish to WordPress, then watch clicks, impressions and rankings flow back from Search Console.",
-  },
-];
-
 function Workflow() {
   return (
     <Section id="workflow">
-      <SectionHeading
-        eyebrow="How it works"
-        icon={StackIcon}
-        title="From a keyword list to live pages in four steps"
-        description="One connected workflow replaces the spreadsheets, docs and copy-paste between tools."
-      />
-      <ol className="relative mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <div
-          aria-hidden
-          className="absolute top-6 right-[12.5%] left-[12.5%] hidden h-px bg-gradient-to-r from-transparent via-border to-transparent lg:block"
+      <div className="mb-16 grid gap-6 lg:grid-cols-2 lg:items-end">
+        <SectionHeading
+          eyebrow="How it works"
+          title={
+            <>
+              From a keyword list to <Accent>live pages</Accent> in four steps
+            </>
+          }
         />
-        {steps.map(({ icon: Icon, title, body }, i) => (
-          <li key={title} className="relative flex flex-col gap-4">
-            <span className="relative flex size-12 items-center justify-center rounded-xl border bg-card shadow-xs">
-              <Icon className="size-6 text-primary" weight="duotone" aria-hidden />
-              <span className="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full bg-foreground text-[10px] font-semibold text-background tabular-nums">
-                {i + 1}
-              </span>
-            </span>
-            <h3 className="text-lg font-semibold">{title}</h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
-          </li>
-        ))}
-      </ol>
+        <p className="max-w-md text-lg text-pretty text-muted-foreground lg:justify-self-end">
+          One connected workflow replaces the spreadsheets, docs and copy-paste between tools.
+        </p>
+      </div>
+      <WorkflowTabs />
     </Section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Features (bento)                                                    */
+/* Features                                                            */
 /* ------------------------------------------------------------------ */
 
-function FeatureCard({
+function Feature({
   icon: Icon,
   title,
   body,
@@ -300,43 +246,34 @@ function FeatureCard({
   children?: React.ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border bg-card p-6 transition-shadow hover:shadow-elevated",
-        className,
-      )}
-    >
-      <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
-        <Icon className="size-5" weight="duotone" aria-hidden />
-      </span>
-      <h3 className="mt-5 text-lg font-semibold">{title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
-      {children && <div className="mt-6 flex-1">{children}</div>}
+    <div className={cn("flex flex-col bg-card p-7 sm:p-8", className)}>
+      <Icon className="size-6" weight="light" aria-hidden />
+      <h3 className="mt-6 text-lg font-medium tracking-tight">{title}</h3>
+      <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{body}</p>
+      {children && <div className="mt-8 flex flex-1 flex-col justify-end">{children}</div>}
     </div>
   );
 }
 
 function Features() {
   return (
-    <Section id="features" className="bg-muted/30">
+    <Section id="features" className="pt-0 sm:pt-0">
       <SectionHeading
         eyebrow="Platform"
-        icon={SparklesIcon}
         title={
           <>
-            Everything an agency needs to{" "}
-            <span className="text-gradient">scale SEO content</span>
+            Everything you need to <Accent>scale</Accent> SEO content
           </>
         }
-        description="Built for teams running dozens of client sites, not a single blog."
+        description="From a single local shop to a global brand or an agency running dozens of client sites."
       />
 
-      <div className="mt-16 grid gap-4 md:grid-cols-6">
-        <FeatureCard
+      <div className="mt-16 grid gap-px overflow-hidden rounded-2xl border bg-border md:grid-cols-6">
+        <Feature
           className="md:col-span-4"
           icon={WandSparklesIcon}
           title="AI page generation from proven templates"
-          body="Service-in-location pages, head-to-head comparisons and use-case pages, written in each client's voice with structured data included."
+          body="Service-in-location pages, head-to-head comparisons and use-case pages, written in your brand's voice with structured data included."
         >
           <div className="grid gap-2 sm:grid-cols-3" aria-hidden>
             {[
@@ -344,65 +281,61 @@ function Features() {
               { icon: ArrowUpRightIcon, label: "Comparison", sample: "Notion vs Confluence" },
               { icon: UsersFourIcon, label: "Use case", sample: "CRM for law firms" },
             ].map(({ icon: Icon, label, sample }) => (
-              <div key={label} className="rounded-lg border bg-background/60 p-3">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                  <Icon className="size-3.5" aria-hidden />
+              <div key={label} className="rounded-lg border bg-background p-3">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                  <Icon className="size-3" aria-hidden />
                   {label}
                 </div>
-                <p className="mt-1.5 truncate text-sm font-medium">{sample}</p>
+                <p className="mt-2 truncate text-sm font-medium">{sample}</p>
               </div>
             ))}
           </div>
-        </FeatureCard>
+        </Feature>
 
-        <FeatureCard
+        <Feature
           className="md:col-span-2"
           icon={LightbulbIcon}
           title="Opportunity scoring"
           body="Every potential page gets a priority score, so effort goes where it moves rankings."
         >
-          <div className="space-y-2" aria-hidden>
+          <div className="space-y-2.5" aria-hidden>
             {[92, 78, 64].map((score, i) => (
               <div key={score} className="flex items-center gap-3 text-xs">
-                <span className="w-6 text-muted-foreground tabular-nums">#{i + 1}</span>
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                  <span className="block h-full rounded-full bg-gradient-to-r from-primary to-brand-2" style={{ width: `${score}%` }} />
+                <span className="w-5 font-mono text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+                <span className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
+                  <span className="block h-full rounded-full bg-foreground" style={{ width: `${score}%` }} />
                 </span>
                 <span className="w-6 text-right font-medium tabular-nums">{score}</span>
               </div>
             ))}
           </div>
-        </FeatureCard>
+        </Feature>
 
-        <FeatureCard
+        <Feature
           className="md:col-span-2"
           icon={LinkIcon}
           title="Automatic internal linking"
-          body="Suggests relevant links between a client's pages, so new content strengthens the whole site."
+          body="Suggests relevant links between a site's pages, so new content strengthens the whole site."
         />
-
-        <FeatureCard
+        <Feature
           className="md:col-span-2"
           icon={ClockCounterClockwiseIcon}
           title="Versions & review"
           body="Every edit is versioned. Editors review, approve or roll back before anything is published."
         />
-
-        <FeatureCard
+        <Feature
           className="md:col-span-2"
           icon={ChartLineUpIcon}
           title="Search performance"
           body="Clicks, impressions, CTR and position per page, synced from Google Search Console."
         />
-
-        <FeatureCard
+        <Feature
           className="md:col-span-3"
           icon={BuildingsIcon}
-          title="Multi-client workspaces"
-          body="Each client gets a workspace with its own websites, brand profile, keywords and pages — cleanly separated."
+          title="One business or many"
+          body="Run your own business, several brands or locations, or every client of your agency — each with its own websites, brand profile, keywords and pages, cleanly separated."
         />
-
-        <FeatureCard
+        <Feature
           className="md:col-span-3"
           icon={LockKeyIcon}
           title="Roles, permissions & audit trail"
@@ -433,29 +366,31 @@ const qualityChecks = [
 
 function QualitySection() {
   return (
-    <Section>
-      <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+    <Section className="border-t bg-muted/40">
+      <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
         <SectionHeading
-          align="left"
           eyebrow="Quality built in"
-          icon={SealCheckIcon}
-          title="AI speed, without AI slop"
+          title={
+            <>
+              AI speed, <Accent>without</Accent> the AI slop
+            </>
+          }
           description="Every generated page runs through automated checks before a human ever reviews it. Problems are flagged with a clear explanation, not buried."
         />
-        <div className="relative rounded-2xl border bg-card p-6 shadow-elevated">
-          <div className="flex items-center justify-between border-b pb-4">
+        <div className="rounded-2xl border bg-card p-6 shadow-[0_20px_50px_-30px_rgb(0_0_0/0.35)] sm:p-7">
+          <div className="flex items-start justify-between gap-4 border-b pb-5">
             <div>
-              <p className="text-sm font-semibold">Quality report</p>
-              <p className="text-xs text-muted-foreground">Dental implants in Lisbon</p>
+              <p className="font-mono text-[10px] tracking-[0.18em] text-muted-foreground uppercase">Quality report</p>
+              <p className="mt-1.5 text-base font-medium">Dental implants in Lisbon</p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-2.5 py-1 text-xs font-medium text-success">
-              <GaugeIcon className="size-3.5" weight="fill" aria-hidden />
+            <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium">
+              <span className="size-1.5 rounded-full bg-success" aria-hidden />
               {qualityChecks.length}/{qualityChecks.length} passed
             </span>
           </div>
-          <ul className="mt-4 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+          <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
             {qualityChecks.map((check) => (
-              <li key={check} className="flex items-center gap-2 text-sm">
+              <li key={check} className="flex items-center gap-2.5 text-sm">
                 <CircleCheckIcon className="size-4 shrink-0 text-success" weight="fill" aria-hidden />
                 {check}
               </li>
@@ -468,10 +403,10 @@ function QualitySection() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Global                                                              */
+/* Numbers                                                             */
 /* ------------------------------------------------------------------ */
 
-function GlobalSection() {
+function Numbers() {
   const stats = [
     { value: "11", label: "automated quality checks on every page" },
     { value: "3", label: "battle-tested page templates" },
@@ -479,36 +414,35 @@ function GlobalSection() {
     { value: "100%", label: "of pages human-approved before publishing" },
   ];
   return (
-    <section className="relative overflow-hidden bg-foreground px-4 py-20 text-background sm:px-6 sm:py-28 dark:bg-card dark:text-foreground">
-      <div
-        aria-hidden
-        className="absolute -top-1/2 left-1/2 -z-0 size-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_35%,transparent),transparent)] opacity-60"
-      />
-      <div className="relative mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:items-center">
-        <div className="flex flex-col gap-4">
-          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[color-mix(in_oklch,var(--primary),white_45%)]">
-            <GlobeIcon className="size-4" weight="duotone" aria-hidden />
-            Built for every market
-          </span>
-          <h2 className="text-3xl font-semibold text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
-            One platform for clients in every city, country and niche
-          </h2>
-          <p className="text-lg text-pretty opacity-70">
-            Location pages for any market, brand voice per client and a
-            workflow your team can run from anywhere. Add a client in minutes
-            and start shipping pages the same day.
+    <Section className="border-t">
+      <div className="grid gap-14 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <SectionHeading
+            eyebrow="Built for every market"
+            title={
+              <>
+                One platform for businesses in <Accent>every</Accent> city, country and industry
+              </>
+            }
+          />
+          <p className="mt-6 max-w-md text-lg text-pretty text-muted-foreground">
+            Salons, clinics, restaurants, trades, shops, software and services: location pages for any market, your
+            own brand voice and a workflow you can run from anywhere. Add your website in minutes and start shipping
+            pages the same day.
           </p>
         </div>
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-background/10 ring-1 ring-background/10 dark:bg-foreground/10 dark:ring-foreground/10">
-          {stats.map((s) => (
-            <div key={s.label} className="flex flex-col gap-1 bg-foreground p-6 dark:bg-card">
-              <dt className="order-2 text-sm opacity-60">{s.label}</dt>
-              <dd className="order-1 text-4xl font-semibold tracking-tight tabular-nums">{s.value}</dd>
+        <dl className="grid grid-cols-2 self-end border-t lg:col-span-7">
+          {stats.map((s, i) => (
+            <div key={s.label} className={cn("flex flex-col gap-3 border-b py-8 pr-6", i % 2 === 1 && "border-l pl-6")}>
+              <dt className="order-2 max-w-[14rem] text-sm text-muted-foreground">{s.label}</dt>
+              <dd className="order-1 font-serif text-6xl leading-none tracking-tight tabular-nums sm:text-7xl">
+                {s.value}
+              </dd>
             </div>
           ))}
         </dl>
       </div>
-    </section>
+    </Section>
   );
 }
 
@@ -518,8 +452,8 @@ function GlobalSection() {
 
 const faqs = [
   {
-    q: "Who is AI Growth Engine for?",
-    a: "Digital marketing and SEO agencies that manage content for many client websites and want to produce high-quality, search-focused pages at scale.",
+    q: "Who is Rankwell for?",
+    a: "Any business that wants more customers from Google: local businesses such as salons, clinics, restaurants and trades, online stores, and global companies in any industry. Agencies can manage all their clients from one account.",
   },
   {
     q: "Does anything get published without review?",
@@ -531,7 +465,7 @@ const faqs = [
   },
   {
     q: "How is performance measured?",
-    a: "Connect a client's Google Search Console property and clicks, impressions, CTR and average position sync automatically for each page.",
+    a: "Connect your website's Google Search Console property and clicks, impressions, CTR and average position sync automatically for each page.",
   },
   {
     q: "Can my whole team use it?",
@@ -541,27 +475,30 @@ const faqs = [
 
 function Faq() {
   return (
-    <Section id="faq">
-      <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
+    <Section id="faq" className="border-t">
+      <div className="grid gap-14 lg:grid-cols-12">
         <SectionHeading
-          align="left"
+          className="lg:col-span-5"
           eyebrow="FAQ"
-          icon={ListChecksIcon}
-          title="Questions, answered"
+          title={
+            <>
+              Questions, <Accent>answered</Accent>
+            </>
+          }
           description="Can't find what you're looking for? Sign up and explore the product — it takes a minute."
         />
-        <div className="divide-y rounded-2xl border bg-card">
+        <div className="border-t lg:col-span-7">
           {faqs.map((f) => (
-            <details key={f.q} className="group px-6 [&_summary::-webkit-details-marker]:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-medium">
+            <details key={f.q} className="group border-b [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-medium tracking-tight">
                 {f.q}
                 <PlusIcon
-                  className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45"
-                  weight="bold"
+                  className="size-5 shrink-0 text-muted-foreground transition-transform duration-300 group-open:rotate-45"
+                  weight="light"
                   aria-hidden
                 />
               </summary>
-              <p className="-mt-1 pb-5 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+              <p className="-mt-2 max-w-xl pb-6 leading-relaxed text-muted-foreground">{f.a}</p>
             </details>
           ))}
         </div>
@@ -577,37 +514,39 @@ function Faq() {
 function FinalCta() {
   return (
     <section className="px-4 pb-24 sm:px-6">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-[color-mix(in_oklch,var(--primary),var(--brand-2)_45%)] to-brand-2 px-6 py-16 text-center text-white shadow-elevated sm:px-12 sm:py-20">
-        <div aria-hidden className="bg-grid absolute inset-0 opacity-20 [mask-image:radial-gradient(ellipse_at_center,#000,transparent_75%)]" />
-        <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-6">
-          <h2 className="text-3xl font-semibold text-balance sm:text-5xl">
-            Ship your next 100 pages this month
-          </h2>
-          <p className="text-lg text-pretty text-white/80">
-            Set up your first client in minutes. Your team, your workflow, your clients&apos; growth.
-          </p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button
-              size="lg"
-              className="h-11 bg-white px-5 text-[0.95rem] text-[oklch(0.25_0.08_277)] hover:bg-white/90"
-              render={<Link href="/sign-up" />}
-              nativeButton={false}
-            >
-              Get started
-              <ArrowRightIcon data-icon="inline-end" weight="bold" />
-            </Button>
-            <Button
-              size="lg"
-              variant="ghost"
-              className="h-11 px-5 text-[0.95rem] text-white hover:bg-white/15 hover:text-white"
-              render={<Link href="/sign-in" />}
-              nativeButton={false}
-            >
-              Sign in
-            </Button>
+      <GrainGradient className="mx-auto max-w-6xl rounded-[1.75rem]">
+        <div className="grid min-h-[22rem] items-center px-6 py-14 sm:px-12 md:grid-cols-2">
+          <div className="hidden md:block" />
+          <div className="max-w-md text-neutral-950">
+            <h2 className="text-4xl leading-[1.02] font-medium tracking-[-0.04em] text-balance sm:text-5xl">
+              Ship your next 100 pages <em className="font-serif font-normal italic">this month</em>
+            </h2>
+            <p className="mt-5 text-pretty text-neutral-900/75">
+              Add your website in minutes. Whether you run one business or manage many, start growing today.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button
+                size="lg"
+                className="h-11 rounded-full bg-neutral-950 px-5 text-[0.95rem] text-white hover:bg-neutral-800"
+                render={<Link href="/sign-up" />}
+                nativeButton={false}
+              >
+                Get started
+                <ArrowRightIcon data-icon="inline-end" weight="bold" />
+              </Button>
+              <Button
+                size="lg"
+                variant="ghost"
+                className="h-11 rounded-full px-4 text-[0.95rem] text-neutral-950 hover:bg-white/30 hover:text-neutral-950"
+                render={<Link href="/sign-in" />}
+                nativeButton={false}
+              >
+                Sign in
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
+      </GrainGradient>
     </section>
   );
 }

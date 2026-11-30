@@ -222,7 +222,7 @@ export async function upsertWordPressPost(organizationId: string, context: Publi
       } else if (foreign) {
         throw new WordPressError(
           "conflict",
-          `WordPress already has a ${context.postType === "pages" ? "page" : "post"} at /${input.slug} that wasn't created by AI Growth Engine. Change this page's slug, or remove the other one in WordPress.`,
+          `WordPress already has a ${context.postType === "pages" ? "page" : "post"} at /${input.slug} that wasn't created by Rankwell. Change this page's slug, or remove the other one in WordPress.`,
         );
       }
     }

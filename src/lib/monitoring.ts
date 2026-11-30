@@ -46,7 +46,7 @@ export async function reportError(error: unknown, context: ErrorReportContext) {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        text: `AI Growth Engine error (${process.env.VERCEL_ENV ?? "production"}): ${name}: ${serialized.message.slice(0, 300)} [${where}]${digest ? ` digest ${digest}` : ""}`,
+        text: `Rankwell error (${process.env.VERCEL_ENV ?? "production"}): ${name}: ${serialized.message.slice(0, 300)} [${where}]${digest ? ` digest ${digest}` : ""}`,
         fingerprint: entry.fingerprint,
         organizationId: context.organizationId,
         workflowRunId: context.workflowRunId,

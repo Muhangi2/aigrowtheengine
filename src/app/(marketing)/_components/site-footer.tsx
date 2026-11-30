@@ -30,7 +30,7 @@ const columns = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t bg-muted/20 px-4 pt-16 pb-10 sm:px-6">
+    <footer className="overflow-hidden border-t px-4 pt-16 sm:px-6">
       <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.5fr_repeat(3,1fr)]">
         <div className="flex max-w-xs flex-col gap-4">
           <Logo />
@@ -38,7 +38,7 @@ export function SiteFooter() {
         </div>
         {columns.map((col) => (
           <nav key={col.title} aria-label={col.title} className="flex flex-col gap-3">
-            <p className="text-sm font-semibold">{col.title}</p>
+            <p className="font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">{col.title}</p>
             <ul className="flex flex-col gap-2.5">
               {col.links.map((link) => (
                 <li key={link.href}>
@@ -59,10 +59,15 @@ export function SiteFooter() {
           © {siteConfig.name}. All rights reserved.
         </p>
         <p className="flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-success" aria-hidden />
-          Built for agencies worldwide
+                    Built for businesses and agencies worldwide
         </p>
       </div>
+      <p
+        aria-hidden
+        className="mx-auto mt-6 -mb-[0.22em] max-w-6xl text-center text-[clamp(5rem,21vw,17rem)] leading-none font-medium tracking-[-0.06em] text-foreground/[0.06] select-none"
+      >
+        {siteConfig.name.toLowerCase()}
+      </p>
     </footer>
   );
 }

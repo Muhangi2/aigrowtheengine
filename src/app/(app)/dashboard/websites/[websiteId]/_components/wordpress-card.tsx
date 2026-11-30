@@ -34,7 +34,7 @@ function ConnectForm({ websiteId, defaultUrl, onDone, onCancel }: { websiteId: s
         <p className="font-medium text-foreground">Use a dedicated, least-privilege login</p>
         <ol className="mt-1 list-decimal space-y-0.5 pl-5">
           <li>In WordPress, create a user with the <strong>Editor</strong> role (or Author, for posts only). Avoid administrators.</li>
-          <li>As that user, go to Users → Profile → Application Passwords, name it &ldquo;AI Growth Engine&rdquo; and click Add.</li>
+          <li>As that user, go to Users → Profile → Application Passwords, name it &ldquo;Rankwell&rdquo; and click Add.</li>
           <li>Paste the generated password below. You can revoke it in WordPress at any time.</li>
         </ol>
       </div>
@@ -111,7 +111,7 @@ export function WordPressCard({
           WordPress
         </CardTitle>
         <CardDescription>
-          {connection.connected ? "Approved pages can be sent to this WordPress site." : "Connect the client's WordPress site to publish approved pages."}
+          {connection.connected ? "Approved pages can be sent to this WordPress site." : "Connect this WordPress site to publish approved pages."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

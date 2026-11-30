@@ -1,10 +1,6 @@
 import Link from "next/link";
-import {
-  ChartLineUpIcon,
-  CircleCheckIcon,
-  SealCheckIcon,
-  WandSparklesIcon,
-} from "@/components/icons";
+import { ChartLineUpIcon, SealCheckIcon, WandSparklesIcon } from "@/components/icons";
+import { GrainGradient } from "@/components/brand/grain-gradient";
 import { Logo } from "@/components/shared/logo";
 import { siteConfig } from "@/config/site";
 
@@ -12,7 +8,7 @@ const highlights = [
   {
     icon: WandSparklesIcon,
     title: "Generate on-brand pages",
-    body: "Proven templates, written in each client's voice.",
+    body: "Proven templates, written in your brand's voice.",
   },
   {
     icon: SealCheckIcon,
@@ -28,56 +24,45 @@ const highlights = [
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid flex-1 lg:grid-cols-[1fr_1.1fr]">
-      {/* Brand panel */}
-      <aside className="relative hidden overflow-hidden bg-foreground p-10 text-background lg:flex lg:flex-col dark:bg-card dark:text-foreground">
-        <div
-          aria-hidden
-          className="absolute -top-40 -left-40 size-[640px] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_45%,transparent),transparent)]"
-        />
-        <div
-          aria-hidden
-          className="absolute -right-40 -bottom-40 size-[520px] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--brand-2)_35%,transparent),transparent)]"
-        />
-        <Link href="/" aria-label="Home" className="relative w-fit">
-          <Logo />
-        </Link>
-
-        <div className="relative my-auto max-w-md space-y-10">
-          <div className="space-y-4">
-            <h2 className="text-4xl leading-tight font-semibold text-balance">
-              {siteConfig.tagline}
-            </h2>
-            <p className="text-pretty opacity-70">{siteConfig.description}</p>
-          </div>
-          <ul className="space-y-6">
-            {highlights.map(({ icon: Icon, title, body }) => (
-              <li key={title} className="flex gap-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-background/10 ring-1 ring-background/15 dark:bg-foreground/10 dark:ring-foreground/15">
-                  <Icon className="size-5" weight="duotone" aria-hidden />
-                </span>
-                <div>
-                  <p className="font-medium">{title}</p>
-                  <p className="text-sm opacity-60">{body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <p className="relative flex items-center gap-2 text-sm opacity-60">
-          <CircleCheckIcon className="size-4" weight="fill" aria-hidden />
-          Built for agencies managing many client websites
-        </p>
-      </aside>
-
+    <div className="grid flex-1 lg:grid-cols-[1fr_1.05fr]">
       {/* Form */}
-      <div className="relative flex flex-col items-center gap-8 px-4 py-10 sm:py-16">
-        <div aria-hidden className="bg-grid absolute inset-0 -z-10 opacity-50" />
-        <Link href="/" aria-label="Home" className="lg:hidden">
+      <div className="flex flex-col px-4 py-8 sm:px-8">
+        <Link href="/" aria-label="Home" className="w-fit">
           <Logo />
         </Link>
-        <main className="flex w-full flex-1 flex-col items-center justify-center">{children}</main>
+        <main className="flex w-full flex-1 flex-col items-center justify-center py-10">{children}</main>
+        <p className="text-xs text-muted-foreground">© {siteConfig.name}</p>
+      </div>
+
+      {/* Brand panel */}
+      <div className="hidden p-3 lg:block">
+        <GrainGradient className="flex h-full flex-col justify-between rounded-[1.5rem] p-10 text-neutral-950">
+          <p className="font-mono text-[11px] tracking-[0.18em] uppercase opacity-70">{siteConfig.name}</p>
+
+          <div className="max-w-md space-y-8">
+            <h2 className="text-5xl leading-[1.02] font-medium tracking-[-0.04em] text-balance">
+              Get found on Google with pages <em className="font-serif font-normal italic">you approve</em>.
+            </h2>
+            <ul className="space-y-3">
+              {highlights.map(({ icon: Icon, title, body }) => (
+                <li
+                  key={title}
+                  className="flex gap-3 rounded-xl bg-white/55 p-3.5 ring-1 ring-black/5 backdrop-blur-md"
+                >
+                  <Icon className="mt-0.5 size-5 shrink-0" weight="duotone" aria-hidden />
+                  <div>
+                    <p className="text-sm font-medium">{title}</p>
+                    <p className="text-sm text-neutral-800/75">{body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <p className="text-sm text-neutral-900/75">
+            Built for businesses of every kind, and the agencies that serve them
+          </p>
+        </GrainGradient>
       </div>
     </div>
   );

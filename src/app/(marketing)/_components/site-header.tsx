@@ -14,7 +14,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/70 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
-        <Link href="/" aria-label="AI Growth Engine home" className="shrink-0">
+        <Link href="/" aria-label="Rankwell home" className="shrink-0">
           <Logo />
         </Link>
 

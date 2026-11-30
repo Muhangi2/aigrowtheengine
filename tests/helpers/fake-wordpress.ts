@@ -29,7 +29,7 @@ export class FakeWordPress {
   base = "https://wp.example.com";
   permalinks: "pretty" | "plain" = "pretty";
   users: FakeUser[] = [
-    { username: "aige-editor", password: "abcdEFGH1234ijklMNOP5678", id: 7, name: "AI Growth Engine", roles: ["editor"], capabilities: { ...EDITOR_CAPS } },
+    { username: "aige-editor", password: "abcdEFGH1234ijklMNOP5678", id: 7, name: "Rankwell", roles: ["editor"], capabilities: { ...EDITOR_CAPS } },
   ];
   /** Meta keys registered for REST (e.g. by an SEO plugin). */
   registeredMeta: string[] = [];

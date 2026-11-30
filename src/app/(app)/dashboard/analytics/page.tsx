@@ -69,7 +69,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/dashbo
     return (
       <div className="space-y-6">
         <PageHeader title={nav.title} description={nav.description} />
-        <EmptyState icon={BarChart3Icon} title="No websites yet" description="Add a client website and connect Google Search Console to see search performance." />
+        <EmptyState icon={BarChart3Icon} title="No websites yet" description="Add a website and connect Google Search Console to see search performance." />
       </div>
     );
   }
@@ -225,7 +225,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/dashbo
                           {pg.title ?? pg.url}
                         </Link>
                       ) : (
-                        <span className="text-muted-foreground" title="Not a page managed in AI Growth Engine">
+                        <span className="text-muted-foreground" title="Not a page managed in Rankwell">
                           {pg.url.replace(/^https?:\/\/[^/]+/, "") || "/"}
                         </span>
                       )}

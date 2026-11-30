@@ -19,16 +19,10 @@ import { cn } from "@/lib/utils";
 export function ProductPreview() {
   return (
     <div className="relative mx-auto w-full max-w-5xl">
-      {/* Glow */}
-      <div
-        aria-hidden
-        className="absolute -inset-x-10 -top-10 bottom-0 -z-10 rounded-[3rem] bg-[radial-gradient(60%_50%_at_50%_30%,color-mix(in_oklch,var(--primary)_28%,transparent),transparent)] blur-2xl"
-      />
-
       <div
         role="img"
-        aria-label="Preview of the AI Growth Engine dashboard showing SEO opportunities, quality checks and search performance"
-        className="overflow-hidden rounded-2xl border bg-card/80 shadow-elevated ring-1 ring-foreground/5 backdrop-blur"
+        aria-label="Preview of the Rankwell dashboard showing SEO opportunities, quality checks and search performance"
+        className="overflow-hidden rounded-xl border bg-card shadow-[0_30px_80px_-24px_rgb(0_0_0/0.45)] ring-1 ring-black/5"
       >
         {/* Window chrome */}
         <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-2.5">
@@ -37,7 +31,7 @@ export function ProductPreview() {
           <span className="size-2.5 rounded-full bg-[#28c840]" />
           <div className="mx-auto flex h-6 w-full max-w-xs items-center justify-center gap-1.5 rounded-md bg-background/80 px-3 text-[11px] text-muted-foreground ring-1 ring-border">
             <span className="size-1.5 rounded-full bg-success" />
-            Your agency workspace
+            Your workspace
           </div>
         </div>
 
@@ -46,7 +40,7 @@ export function ProductPreview() {
           <aside className="col-span-3 hidden flex-col gap-1 border-r bg-sidebar p-3 md:flex">
             <div className="mb-3 flex items-center gap-2 px-1.5 text-xs font-semibold">
               <LogoMark className="size-6" />
-              Growth Engine
+              Rankwell
             </div>
             {[
               { icon: LayoutDashboardIcon, label: "Dashboard", active: false },
@@ -65,7 +59,7 @@ export function ProductPreview() {
                     : "text-muted-foreground",
                 )}
               >
-                <Icon className={cn("size-3.5", active && "text-primary")} weight={active ? "fill" : "regular"} />
+                <Icon className="size-3.5" weight={active ? "fill" : "regular"} />
                 {label}
               </div>
             ))}
@@ -127,7 +121,7 @@ export function ProductPreview() {
                         className={cn(
                           "rounded-full px-1.5 py-0.5 text-[10px] font-medium",
                           row.tone === "success" && "bg-success/15 text-success",
-                          row.tone === "primary" && "bg-primary/12 text-primary",
+                          row.tone === "primary" && "bg-foreground/[0.07] text-foreground",
                           row.tone === "warning" && "bg-warning/20 text-[color-mix(in_oklch,var(--warning),var(--foreground)_45%)]",
                           row.tone === "muted" && "bg-muted text-muted-foreground",
                         )}
@@ -148,8 +142,8 @@ export function ProductPreview() {
                 <svg viewBox="0 0 200 80" className="mt-2 h-24 w-full flex-1" preserveAspectRatio="none">
                   <defs>
                     <linearGradient id="preview-area" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="var(--primary)" stopOpacity="0.35" />
-                      <stop offset="1" stopColor="var(--primary)" stopOpacity="0" />
+                      <stop offset="0" stopColor="var(--foreground)" stopOpacity="0.14" />
+                      <stop offset="1" stopColor="var(--foreground)" stopOpacity="0" />
                     </linearGradient>
                   </defs>
                   <path
@@ -159,7 +153,7 @@ export function ProductPreview() {
                   <path
                     d="M0 70 L20 66 L40 68 L60 58 L80 60 L100 48 L120 44 L140 34 L160 30 L180 18 L200 10"
                     fill="none"
-                    stroke="var(--primary)"
+                    stroke="var(--foreground)"
                     strokeWidth="2"
                     vectorEffect="non-scaling-stroke"
                     strokeLinejoin="round"
@@ -194,7 +188,7 @@ export function ProductPreview() {
         className="absolute -top-5 -right-3 hidden animate-float rounded-xl border bg-popover/95 px-3 py-2 shadow-elevated backdrop-blur [animation-delay:-3s] sm:block lg:-right-10"
       >
         <div className="flex items-center gap-2 text-xs">
-          <span className="flex size-6 items-center justify-center rounded-md bg-primary/12 text-primary">
+          <span className="flex size-6 items-center justify-center rounded-md bg-foreground text-background">
             <SendIcon className="size-3.5" weight="fill" />
           </span>
           <div>

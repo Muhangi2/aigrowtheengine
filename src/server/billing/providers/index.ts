@@ -26,7 +26,7 @@ export function getBillingProvider(): BillingProvider {
   }
   const cacheKey = `${env.STRIPE_SECRET_KEY}\u0000${env.STRIPE_WEBHOOK_SECRET}`;
   if (cachedStripe?.key !== cacheKey) {
-    const stripe = new Stripe(env.STRIPE_SECRET_KEY, { appInfo: { name: "AI Growth Engine" }, maxNetworkRetries: 2 });
+    const stripe = new Stripe(env.STRIPE_SECRET_KEY, { appInfo: { name: "Rankwell" }, maxNetworkRetries: 2 });
     cachedStripe = { key: cacheKey, provider: createStripeBillingProvider(stripe, env.STRIPE_WEBHOOK_SECRET) };
   }
   return cachedStripe.provider;

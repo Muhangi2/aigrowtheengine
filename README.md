@@ -1,4 +1,4 @@
-# AI Growth Engine
+# Rankwell
 
 AI-powered SEO and content operations for digital marketing agencies.
 
@@ -372,7 +372,7 @@ Approved pages are published to the client's WordPress site through the WordPres
 ### Connecting a site (website page → WordPress)
 
 1. In WordPress, create a dedicated user with the **Editor** role (or Author, for posts). Don't use an administrator.
-2. As that user: Users → Profile → Application Passwords → add "AI Growth Engine".
+2. As that user: Users → Profile → Application Passwords → add "Rankwell".
 3. Paste the site URL, username and Application Password. Ordinary account passwords are rejected.
 
 The app verifies before saving:

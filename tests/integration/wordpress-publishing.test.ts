@@ -235,7 +235,7 @@ describe("publishing", () => {
     const runId = await request(t, "publish");
     const { error } = await engine(t, runId, t.version.id, "publish").execute();
 
-    expect(error).toMatchObject({ name: "NonRetriableError", message: expect.stringContaining("wasn't created by AI Growth Engine") });
+    expect(error).toMatchObject({ name: "NonRetriableError", message: expect.stringContaining("wasn't created by Rankwell") });
     expect(wp.current.posts.get(foreignId)?.content).toBe("<p>Hand-written page</p>");
     expect(wp.current.countPosts()).toBe(1);
   });

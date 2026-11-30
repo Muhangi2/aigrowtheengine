@@ -16,7 +16,7 @@ export function StatCard({ label, value, hint, icon: Icon }: StatCardProps) {
           {label}
         </CardTitle>
         {Icon && (
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
+          <span className="flex size-8 items-center justify-center rounded-lg border bg-background text-foreground shadow-xs">
             <Icon className="size-4" weight="duotone" aria-hidden />
           </span>
         )}
