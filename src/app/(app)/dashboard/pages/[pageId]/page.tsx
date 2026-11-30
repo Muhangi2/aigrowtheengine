@@ -28,6 +28,8 @@ import { readQualityReport } from "@/server/quality/quality.service";
 import { RerunChecksButton } from "./_components/rerun-checks-button";
 import { ReviewActions } from "./_components/review-actions";
 import { VersionHistory } from "./_components/version-history";
+import { EntitiesCard } from "@/components/seo/entities-card";
+import { loadPageSeoContext } from "@/server/seo/page-seo-context";
 
 export const metadata: Metadata = { title: "Page" };
 
@@ -46,6 +48,7 @@ export default async function PageView({ params, searchParams }: PageProps<"/das
   const doc = version ? versionToDocument(version) : null;
   const quality = version ? readQualityReport(version.qualityReport) : null;
   const publishing = await getPublishingStatus(ctx, page.id);
+  const seo = version ? await loadPageSeoContext(ctx.organizationId, version.id) : null;
   const links = version ? await getPageLinks(ctx, page.id) : null;
   const performance = page.publishedUrl && can(ctx, "analytics:view") ? await getPagePerformance(ctx, page.id) : null;
   type RawLink = NonNullable<typeof links>["applied"][number] & { linkable?: boolean };
@@ -176,6 +179,8 @@ export default async function PageView({ params, searchParams }: PageProps<"/das
                 <ArticlePreview doc={doc} className="py-2" />
               </CardContent>
             </Card>
+
+            {seo && <EntitiesCard entities={seo.entities} />}
 
             {stored && stored.structuredData.length > 0 && (
               <Card>
